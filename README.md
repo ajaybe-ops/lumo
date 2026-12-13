@@ -65,7 +65,7 @@ labels, and a diagnostics dump you can paste into a bug report.
 
 ## Install and run
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 22+ and npm.
 
 ```bash
 npm install
