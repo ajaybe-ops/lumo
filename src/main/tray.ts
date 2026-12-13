@@ -1,0 +1,158 @@
+import { Menu, Tray, app, nativeImage } from 'electron';
+import type { LumoStatus, Toast } from '@shared/types';
+import type { LumoController } from './controller';
+import type { WindowManager } from './windows';
+import { formatDuration } from '@shared/format';
+import { resourcePath } from './util/resources';
+import { logger } from './logger';
+
+/**
+ * Tray / menu-bar controller.
+ *
+ * Icon colours: green = manual/presentation lock, amber = smart auto lock,
+ * grey = off. The menu mirrors the main window's quick actions.
+ */
+export class TrayController {
+  private tray: Tray | null = null;
+  private signature = '';
+  private lastTooltip = '';
+
+  constructor(
+    private readonly controller: LumoController,
+    private readonly windows: WindowManager,
+  ) {
+    this.tray = this.createTray();
+    this.setStatus(this.controller.status);
+  }
+
+  private createTray(): Tray | null {
+    try {
+      const tray = new Tray(loadIcon('off'));
+      tray.setToolTip('Lumo');
+      if (process.platform === 'darwin') {
+        tray.setIgnoreDoubleClickEvents(true);
+      }
+      tray.on('click', () => {
+        if (process.platform !== 'darwin') this.windows.showMain();
+      });
+      tray.on('double-click', () => this.windows.showMain());
+      return tray;
+    } catch (error) {
+      logger.error('tray', 'could not create tray icon', error);
+      return null;
+    }
+  }
+
+  setStatus(status: LumoStatus): void {
+    if (!this.tray) return;
+    const iconName =
+      !status.awake ? 'off' : status.mode === 'smart' ? 'auto' : 'active';
+    const tooltip = this.tooltipFor(status);
+    if (tooltip !== this.lastTooltip) {
+      this.tray.setToolTip(tooltip);
+      this.lastTooltip = tooltip;
+    }
+
+    const remainingBucket =
+      status.manual.remainingMs === null ? 0 : Math.floor(status.manual.remainingMs / 30_000);
+    const signature = [
+      iconName,
+      status.mode,
+      status.awake,
+      status.presentation,
+      status.manual.mode,
+      remainingBucket,
+      status.team.peers.length,
+      status.decision.forcedRelease?.id ?? '',
+    ].join('|');
+
+    if (signature === this.signature) return;
+    this.signature = signature;
+    this.tray.setImage(loadIcon(iconName));
+    this.tray.setContextMenu(this.buildMenu(status));
+  }
+
+  private tooltipFor(status: LumoStatus): string {
+    if (!status.awake) {
+      if (status.decision.forcedRelease) return `Lumo — Paused: ${status.decision.forcedRelease.label}`;
+      return 'Lumo — Screen can sleep';
+    }
+    if (status.manual.remainingMs !== null) {
+      return `Lumo — Screen stays awake — ${formatDuration(status.manual.remainingMs)} left`;
+    }
+    if (status.mode === 'smart') {
+      const reason = status.decision.reasons[0]?.label ?? 'Smart mode';
+      return `Lumo — Auto: ${reason}`;
+    }
+    return 'Lumo — Screen stays awake';
+  }
+
+  private buildMenu(status: LumoStatus): Menu {
+    const awake = status.awake;
+    const remaining =
+      status.manual.remainingMs !== null ? ` — ${formatDuration(status.manual.remainingMs)} left` : '';
+
+    return Menu.buildFromTemplate([
+      {
+        label: awake ? `Screen stays awake${remaining}` : 'Screen can sleep',
+        enabled: false,
+      },
+      { type: 'separator' },
+      {
+        label: awake ? 'Turn keep-awake off' : 'Turn keep-awake on',
+        click: () => void this.controller.toggle(),
+      },
+      {
+        label: 'Add time',
+        submenu: [
+          { label: '+15 minutes', click: () => void this.controller.extendTimer(15) },
+          { label: '+30 minutes', click: () => void this.controller.extendTimer(30) },
+          { label: '+60 minutes', click: () => void this.controller.extendTimer(60) },
+        ],
+      },
+      {
+        label: 'Presentation Mode',
+        type: 'checkbox',
+        checked: status.presentation,
+        click: () => {
+          if (status.presentation) void this.controller.stopPresentation();
+          else void this.controller.startPresentation();
+        },
+      },
+      { type: 'separator' },
+      {
+        label: status.team.peers.length > 0
+          ? `Team Awake — ${status.team.peers.length} pinned`
+          : 'Team Awake',
+        enabled: false,
+      },
+      { type: 'separator' },
+      { label: 'Open Lumo', click: () => this.windows.showMain() },
+      { label: 'Settings…', click: () => this.windows.openSettings() },
+      { type: 'separator' },
+      { label: 'Quit Lumo', click: () => app.quit() },
+    ]);
+  }
+
+  showToast(_toast: Toast): void {
+    // Intentionally silent: native notifications are handled in index.ts.
+  }
+
+  destroy(): void {
+    this.tray?.destroy();
+    this.tray = null;
+  }
+}
+
+function loadIcon(name: 'active' | 'off' | 'auto'): Electron.NativeImage {
+  const file = resourcePath('tray', `${name}.png`);
+  const image = nativeImage.createFromPath(file);
+  if (!image.isEmpty()) {
+    if (process.platform === 'darwin') image.setTemplateImage(false);
+    return image;
+  }
+  logger.warn('tray', `tray icon missing: ${file}`);
+  return nativeImage.createFromDataURL(
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  );
+}

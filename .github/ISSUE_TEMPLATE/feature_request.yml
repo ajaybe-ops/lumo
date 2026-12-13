@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest a detector, rule, or quality-of-life improvement.
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lumo stays deliberately small, offline and power-tool-like. Proposals
+        that add network access, accounts or telemetry will be declined, but
+        better detection and clearer explanations are always welcome.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the situation where Lumo released too early, held on too long, or was confusing.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: How should Lumo behave? Include a rule or detector sketch if you have one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Settings changes, allow-list entries, or other ways to solve it today.
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project constraints
+      options:
+        - label: This keeps Lumo fully offline (no HTTP, telemetry, or accounts).
+          required: true

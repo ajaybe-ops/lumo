@@ -1,0 +1,289 @@
+#!/usr/bin/env node
+/**
+ * Regenerates the README screenshots from the real app.
+ *
+ * Requirements: `npm run build` first, and Node 22+ (built-in WebSocket).
+ * The app is launched with an isolated `--user-data-dir`, so your own Lumo
+ * settings are never touched.
+ *
+ *   npm run screenshots
+ *
+ * The images are written to docs/ and committed, so the README renders on
+ * GitHub without any build step.
+ */
+import { spawn } from 'node:child_process';
+import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const electronPath = require('electron');
+const root = resolve(import.meta.dirname, '..');
+const docs = join(root, 'docs');
+const port = 9333;
+
+const delay = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function exists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function pageTargets() {
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/json/list`);
+    const targets = await response.json();
+    return targets.filter((target) => target.type === 'page' && target.webSocketDebuggerUrl);
+  } catch {
+    return [];
+  }
+}
+
+async function waitForTarget(predicate, timeoutMs = 30_000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const target = (await pageTargets()).find(predicate);
+    if (target) return target;
+    await delay(250);
+  }
+  throw new Error('Timed out waiting for a window to appear');
+}
+
+/** Minimal CDP client over the built-in WebSocket. */
+function connect(url) {
+  return new Promise((resolveClient, rejectClient) => {
+    const socket = new WebSocket(url);
+    const pending = new Map();
+    let nextId = 0;
+
+    socket.addEventListener('error', () => rejectClient(new Error('CDP socket failed')));
+    socket.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data);
+      const entry = pending.get(message.id);
+      if (!entry) return;
+      pending.delete(message.id);
+      if (message.error) entry.reject(new Error(message.error.message));
+      else entry.resolve(message.result);
+    });
+    socket.addEventListener('open', () => {
+      resolveClient({
+        send(method, params = {}) {
+          const id = ++nextId;
+          return new Promise((done, fail) => {
+            pending.set(id, { resolve: done, reject: fail });
+            socket.send(JSON.stringify({ id, method, params }));
+          });
+        },
+        close() {
+          socket.close();
+        },
+      });
+    });
+  });
+}
+
+async function evaluate(client, expression) {
+  const { result } = await client.send('Runtime.evaluate', {
+    expression,
+    returnByValue: true,
+    awaitPromise: true,
+  });
+  return result.value;
+}
+
+async function waitForUi(client, needle, timeoutMs = 15_000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    try {
+      const ready = await evaluate(
+        client,
+        `document.readyState === 'complete' && document.body.innerText.includes(${JSON.stringify(needle)})`,
+      );
+      if (ready) return;
+    } catch {
+      /* page still navigating */
+    }
+    await delay(200);
+  }
+  throw new Error(`UI never rendered: ${needle}`);
+}
+
+/** Captures a rectangle of the page at 2× for crisp text on high-DPI screens. */
+async function captureClip(client, file, clip) {
+  const { data } = await client.send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: false,
+    clip: { ...clip, scale: 2 },
+  });
+  await writeFile(join(docs, file), Buffer.from(data, 'base64'));
+  console.log(`wrote docs/${file} (${Math.round(clip.width * 2)}×${Math.round(clip.height * 2)})`);
+}
+
+async function hideScrollbars(client) {
+  await evaluate(
+    client,
+    `(() => {
+      const style = document.createElement('style');
+      style.textContent = '::-webkit-scrollbar{display:none!important}';
+      document.head.appendChild(style);
+    })()`,
+  );
+}
+
+async function main() {
+  if (!(await exists(join(root, 'out', 'main', 'index.js')))) {
+    throw new Error('Build the app first: npm run build');
+  }
+  if ((await pageTargets()).length > 0) {
+    throw new Error(`Port ${port} is already in use. Close the other Lumo instance or the debugger.`);
+  }
+
+  await mkdir(docs, { recursive: true });
+  const userData = await mkdtemp(join(tmpdir(), 'lumo-shots-'));
+  const now = Date.now();
+
+  // A clean demo state: a 30-minute timer, no smart modes, dark theme.
+  await writeFile(
+    join(userData, 'lumo.json'),
+    JSON.stringify(
+      {
+        settings: {
+          general: { theme: 'dark', showNotifications: false, confirmQuitWhileAwake: false },
+          meeting: { enabled: false },
+          download: { enabled: false },
+          process: { enabled: false },
+          schedule: { enabled: false },
+          battery: { enabled: false },
+          proofOfWork: { enabled: false },
+        },
+        manual: {
+          enabled: true,
+          mode: '30m',
+          expiresAt: now + 29 * 60 * 1000,
+          startedAt: now,
+        },
+        window: { width: 460, height: 780 },
+      },
+      null,
+      2,
+    ),
+    'utf8',
+  );
+
+  const child = spawn(
+    electronPath,
+    ['.', `--remote-debugging-port=${port}`, `--user-data-dir=${userData}`],
+    { cwd: root, stdio: 'ignore' },
+  );
+
+  try {
+    const main = await waitForTarget((target) => target.title === 'Lumo');
+    const client = await connect(main.webSocketDebuggerUrl);
+    await client.send('Page.enable');
+    await waitForUi(client, 'Why am I awake?');
+    await hideScrollbars(client);
+    await delay(500);
+
+    // Collapse the Why panel so the hero shot is a tidy summary card.
+    await evaluate(
+      client,
+      "document.querySelector('[aria-controls=\"why-panel-content\"]')?.click()",
+    );
+    await delay(500);
+
+    // The page is taller than the window; grow the viewport to the content so
+    // the capture has no scrollbar and nothing is clipped.
+    const mainViewport = JSON.parse(
+      await evaluate(client, 'JSON.stringify({ w: window.innerWidth, h: window.innerHeight })'),
+    );
+    const contentHeight = await evaluate(client, 'document.documentElement.scrollHeight');
+    await client.send('Emulation.setDeviceMetricsOverride', {
+      width: mainViewport.w,
+      height: Math.max(contentHeight, mainViewport.h),
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await delay(400);
+    const fitted = JSON.parse(
+      await evaluate(client, 'JSON.stringify({ w: window.innerWidth, h: window.innerHeight })'),
+    );
+    await captureClip(client, 'screenshot-main.png', {
+      x: 0,
+      y: 0,
+      width: fitted.w,
+      height: fitted.h,
+    });
+    await client.send('Emulation.clearDeviceMetricsOverride');
+
+    // 2. The settings window, General section. The pane scrolls inside a
+    //     fixed-height layout, so grow the viewport until the content fits and
+    //     the capture shows every card instead of a scrollbar and a hard cut.
+    await evaluate(client, "document.querySelector('[aria-label=\"Open settings\"]')?.click()");
+    const settings = await waitForTarget((target) => target.title === 'Lumo Settings');
+    const settingsClient = await connect(settings.webSocketDebuggerUrl);
+    await settingsClient.send('Page.enable');
+    await waitForUi(settingsClient, 'General');
+    await delay(600);
+
+    const settingsViewport = JSON.parse(
+      await evaluate(
+        settingsClient,
+        'JSON.stringify({ w: window.innerWidth, h: window.innerHeight })',
+      ),
+    );
+    let settingsHeight = settingsViewport.h;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const overflow = await evaluate(
+        settingsClient,
+        `(() => {
+          let deepest = 0;
+          for (const el of document.querySelectorAll('*')) {
+            deepest = Math.max(deepest, el.scrollHeight - el.clientHeight);
+          }
+          return deepest;
+        })()`,
+      );
+      if (overflow < 4) break;
+      settingsHeight += overflow;
+      await settingsClient.send('Emulation.setDeviceMetricsOverride', {
+        width: settingsViewport.w,
+        height: settingsHeight,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await delay(400);
+    }
+    await captureClip(settingsClient, 'screenshot-settings.png', {
+      x: 0,
+      y: 0,
+      width: settingsViewport.w,
+      height: settingsHeight,
+    });
+    await settingsClient.send('Emulation.clearDeviceMetricsOverride');
+
+    settingsClient.close();
+    client.close();
+  } finally {
+    child.kill();
+    // Electron keeps profile files locked for a moment after exit.
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      await delay(700);
+      try {
+        await rm(userData, { recursive: true, force: true });
+        break;
+      } catch {
+        if (attempt === 5) console.warn(`Could not remove ${userData}`);
+      }
+    }
+  }
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});
