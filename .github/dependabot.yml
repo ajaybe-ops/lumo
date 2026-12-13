@@ -13,17 +13,36 @@ updates:
         patterns: ['*']
         update-types: ['minor', 'patch']
     ignore:
-      # These majors are migrations, not version bumps: they change config
-      # formats, the store API or the build pipeline and need a PR of their own.
+      # Majors here are migrations, not version bumps: they change config
+      # formats, peer ranges, the store API or the Electron runtime, and each
+      # needs a PR with its own testing. Security advisories still get PRs.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
       - dependency-name: tailwindcss
+        update-types: ['version-update:semver-major']
+      - dependency-name: electron
+        update-types: ['version-update:semver-major']
+      - dependency-name: electron-builder
         update-types: ['version-update:semver-major']
       - dependency-name: electron-store
         update-types: ['version-update:semver-major']
       - dependency-name: electron-vite
         update-types: ['version-update:semver-major']
-      - dependency-name: electron-builder
+      - dependency-name: vite
+        update-types: ['version-update:semver-major']
+      - dependency-name: vitest
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitejs/plugin-react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react-dom'
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
