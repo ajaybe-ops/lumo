@@ -8,3 +8,6 @@ coverage/
 build/icon.icns
 build/icon.ico
 build/icons/
+
+.vercel
+.env*

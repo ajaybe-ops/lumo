@@ -108,8 +108,13 @@
     },
     linux: {
       x64: `${LATEST}/download/Lumomamto-${VERSION}-x86_64.AppImage`,
-      arm64: `${LATEST}/download/Lumomamto-${VERSION}-aarch64.AppImage`,
     },
+  };
+
+  const pickAsset = (os, arch) => {
+    /* There is no Linux arm64 build; send those visitors to the release page. */
+    if (os === 'linux' && arch === 'arm64') return LATEST;
+    return assets[os]?.[arch] ?? (assets[os] ? Object.values(assets[os])[0] : LATEST);
   };
 
   const applyLinks = (arch) => {
@@ -122,12 +127,12 @@
       const link = card.querySelector('[data-download]');
       if (!os || !link || !assets[os]) return;
       const wanted = os === platform && arch ? arch : fallback(os);
-      link.href = assets[os][wanted] ?? Object.values(assets[os])[0];
+      link.href = pickAsset(os, wanted);
     });
 
     /* Header and hero buttons follow the visitor's OS. */
     if (!platform || !assets[platform]) return;
-    const target = arch && assets[platform][arch] ? assets[platform][arch] : Object.values(assets[platform])[0];
+    const target = pickAsset(platform, arch ?? fallback(platform));
 
     document.querySelectorAll('[data-download]').forEach((link) => {
       if (link.closest('[data-os-card]')) return;

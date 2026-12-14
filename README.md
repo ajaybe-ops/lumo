@@ -12,6 +12,8 @@
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)](#platform-notes)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success.svg)](#privacy)
 
+**[Website](https://lumomamto.vercel.app)** · **[Download](https://github.com/ajaybe-ops/lumomamto/releases/latest)**
+
 <img src="docs/screenshot-main.png" width="380" alt="Lumomamto main window: awake on a 30 minute timer, with timer chips, Presentation Mode and the Why am I awake? panel" />
 
 </div>
