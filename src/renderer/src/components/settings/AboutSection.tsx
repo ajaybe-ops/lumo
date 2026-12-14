@@ -31,7 +31,7 @@ export function AboutSection({ status, settings }: SectionProps): JSX.Element {
   return (
     <div className="space-y-4">
       <SettingsPanel
-        title="Lumo"
+        title="Lumomamto"
         description="Smart keep-awake. Only when it actually needs to."
         icon="sparkles"
       >
@@ -67,14 +67,14 @@ export function AboutSection({ status, settings }: SectionProps): JSX.Element {
           </Button>
           <Button size="sm" variant="ghost" onClick={() => void api.openMain()}>
             <Icon name="power" className="h-3.5 w-3.5" />
-            Open Lumo
+            Open Lumomamto
           </Button>
         </div>
       </SettingsPanel>
 
       <SettingsPanel
         title="Privacy"
-        description="What Lumo does — and deliberately does not do."
+        description="What Lumomamto does — and deliberately does not do."
         icon="lock"
       >
         <ul className="space-y-2 py-3 text-xs leading-relaxed text-muted">

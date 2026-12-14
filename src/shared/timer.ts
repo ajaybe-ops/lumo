@@ -25,7 +25,7 @@ export function hasExpired(expiresAt: number | null, now: number): boolean {
 
 /**
  * Turn a persisted manual seed into a live state. A finite timer that expired
- * while Lumo was closed is cleared instead of being restored as active.
+ * while Lumomamto was closed is cleared instead of being restored as active.
  */
 export function restoreManual(seed: ManualSeed, now: number): ManualState {
   if (!seed.enabled) {

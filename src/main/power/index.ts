@@ -14,6 +14,6 @@ export function createPowerBackend(platform: NodeJS.Platform = process.platform)
     case 'linux':
       return new LinuxPowerBackend();
     default:
-      throw new Error(`Lumo does not support power control on "${platform}".`);
+      throw new Error(`Lumomamto does not support power control on "${platform}".`);
   }
 }

@@ -41,12 +41,12 @@ export function GeneralSection({ settings, update }: SectionProps): JSX.Element 
 
       <SettingsPanel
         title="Startup"
-        description="Lumo lives in the tray, so it is always one click away."
+        description="Lumomamto lives in the tray, so it is always one click away."
         icon="power"
       >
         <ToggleRow
           title="Launch at login"
-          description="Starts Lumo when you sign in. Applied by packaged builds (and via XDG autostart on Linux)."
+          description="Starts Lumomamto when you sign in. Applied by packaged builds (and via XDG autostart on Linux)."
           checked={general.launchAtLogin}
           onChange={(launchAtLogin) => void update({ general: { launchAtLogin } })}
         />
@@ -80,7 +80,7 @@ export function GeneralSection({ settings, update }: SectionProps): JSX.Element 
       </SettingsPanel>
 
       <Note>
-        Lumo is fully offline. There is no telemetry, no account, and no outbound internet
+        Lumomamto is fully offline. There is no telemetry, no account, and no outbound internet
         request. The only optional network use is the LAN-only Team Awake broadcast, which is off
         by default.
       </Note>
@@ -100,7 +100,7 @@ export function TimersSection({ status, settings, update }: SectionProps): JSX.E
         icon="clock"
       >
         <LabeledRow
-          title="When I turn Lumo on"
+          title="When I turn Lumomamto on"
           description={
             pow
               ? '“Until I turn it off” is unavailable while Proof-of-Work is enabled.'
@@ -120,18 +120,18 @@ export function TimersSection({ status, settings, update }: SectionProps): JSX.E
           />
         </LabeledRow>
         <Note>
-          “∞” is disabled while Proof-of-Work is on, so Lumo can release the screen when you walk
+          “∞” is disabled while Proof-of-Work is on, so Lumomamto can release the screen when you walk
           away. Infinite timers survive restarts; finite timers auto-release at zero.
         </Note>
       </SettingsPanel>
 
       <SettingsPanel
         title="Global shortcuts"
-        description="Work even when Lumo is hidden in the tray."
+        description="Work even when Lumomamto is hidden in the tray."
         icon="power"
         footer={
           <p className="text-[10px] text-muted">
-            If a shortcut is already owned by another app, Windows/macOS will reject it and Lumo
+            If a shortcut is already owned by another app, Windows/macOS will reject it and Lumomamto
             shows the conflict above. Press Esc while recording to cancel.
           </p>
         }
@@ -165,7 +165,7 @@ export function TimersSection({ status, settings, update }: SectionProps): JSX.E
             your timer still has time left, the screen stays awake.
           </p>
           <p>
-            When the timer reaches zero, Lumo releases its lock immediately and lets the OS resume
+            When the timer reaches zero, Lumomamto releases its lock immediately and lets the OS resume
             normal sleep behaviour. No daemon keeps running afterwards.
           </p>
         </div>

@@ -2,13 +2,13 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import type { PowerBackend } from './types';
 
 /**
- * macOS: `caffeinate -d -i -w <lumo-pid>`
+ * macOS: `caffeinate -d -i -w <lumomamto-pid>`
  *
  * -d  prevent the display from sleeping
  * -i  prevent the system from idle-sleeping
  * -w  wait for the given PID, then exit
  *
- * `-w` is the crash-safety net: if Lumo is killed with SIGKILL (no cleanup
+ * `-w` is the crash-safety net: if Lumomamto is killed with SIGKILL (no cleanup
  * possible), caffeinate notices the parent is gone and exits on its own, so the
  * machine can never be left permanently awake by a zombie process.
  */

@@ -1,12 +1,12 @@
 /**
- * Shared domain types for Lumo.
+ * Shared domain types for Lumomamto.
  *
  * This module is intentionally dependency-free (no Electron, no Node APIs) so it
  * can be imported by the main process, the preload bridge, the renderer and tests.
  */
 
-export const APP_NAME = 'Lumo';
-export const APP_ID = 'app.lumo.keepawake';
+export const APP_NAME = 'Lumomamto';
+export const APP_ID = 'app.lumomamto.keepawake';
 
 export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 export type DayName = (typeof DAY_NAMES)[number];
@@ -222,7 +222,7 @@ export interface Decision {
   computedAt: number;
 }
 
-export type LumoMode = 'off' | 'manual' | 'smart' | 'presentation';
+export type LumomamtoMode = 'off' | 'manual' | 'smart' | 'presentation';
 
 export interface HotkeyRegistration {
   accelerator: string;
@@ -256,9 +256,9 @@ export interface ScheduleNextRun {
   at: number;
 }
 
-export interface LumoStatus {
+export interface LumomamtoStatus {
   awake: boolean;
-  mode: LumoMode;
+  mode: LumomamtoMode;
   manual: ManualState;
   presentation: boolean;
   presentationSince: number | null;
@@ -313,20 +313,20 @@ export interface PlatformInfo {
 }
 
 /**
- * The typed API exposed as `window.lumo` by the preload bridge.
+ * The typed API exposed as `window.lumomamto` by the preload bridge.
  * Every IPC channel used to implement it lives in `shared/ipc.ts`.
  */
-export interface LumoApi {
-  getStatus(): Promise<LumoStatus>;
+export interface LumomamtoApi {
+  getStatus(): Promise<LumomamtoStatus>;
   getSettings(): Promise<Settings>;
   updateSettings(patch: DeepPartial<Settings>): Promise<Settings>;
   resetSettings(): Promise<Settings>;
 
-  setManualEnabled(enabled: boolean): Promise<LumoStatus>;
-  setTimer(mode: TimerMode): Promise<LumoStatus>;
-  startPresentation(): Promise<LumoStatus>;
-  stopPresentation(): Promise<LumoStatus>;
-  toggle(): Promise<LumoStatus>;
+  setManualEnabled(enabled: boolean): Promise<LumomamtoStatus>;
+  setTimer(mode: TimerMode): Promise<LumomamtoStatus>;
+  startPresentation(): Promise<LumomamtoStatus>;
+  stopPresentation(): Promise<LumomamtoStatus>;
+  toggle(): Promise<LumomamtoStatus>;
 
   openSettings(section?: SettingsSection): Promise<void>;
   closeSettings(): Promise<void>;
@@ -336,7 +336,7 @@ export interface LumoApi {
   revealLogs(): Promise<void>;
   copyDiagnostics(): Promise<void>;
 
-  onStatus(listener: (status: LumoStatus) => void): () => void;
+  onStatus(listener: (status: LumomamtoStatus) => void): () => void;
   onSettings(listener: (settings: Settings) => void): () => void;
   onToast(listener: (toast: Toast) => void): () => void;
   onNavigate(listener: (section: SettingsSection) => void): () => void;
@@ -344,6 +344,6 @@ export interface LumoApi {
 
 declare global {
   interface Window {
-    lumo: LumoApi;
+    lumomamto: LumomamtoApi;
   }
 }

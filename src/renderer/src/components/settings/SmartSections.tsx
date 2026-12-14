@@ -58,7 +58,7 @@ export function MeetingSection({ status, settings, update }: SectionProps): JSX.
         />
         <ToggleRow
           title="Use microphone & camera signals"
-          description="Best-effort OS probes. If a probe is unavailable Lumo falls back to process detection."
+          description="Best-effort OS probes. If a probe is unavailable Lumomamto falls back to process detection."
           checked={config.audioSignals}
           onChange={(audioSignals) => void update({ meeting: { audioSignals } })}
         />
@@ -87,7 +87,7 @@ export function MeetingSection({ status, settings, update }: SectionProps): JSX.
 
       <Note>
         Browser calls (Google Meet, Teams web) are detected when the microphone is in use while a
-        browser is running. Lumo never records audio or video, and it does not request microphone
+        browser is running. Lumomamto never records audio or video, and it does not request microphone
         permission itself.
       </Note>
     </div>
@@ -276,18 +276,18 @@ export function PresentationSection({ status, settings, update }: SectionProps):
         />
         {status.platform === 'darwin' ? (
           <Note>
-            macOS Focus needs two Shortcuts named “Lumo Presentation On” and “Lumo Presentation
-            Off” that set Focus. Create them once in Shortcuts and Lumo will run them.
+            macOS Focus needs two Shortcuts named “Lumomamto Presentation On” and “Lumomamto Presentation
+            Off” that set Focus. Create them once in Shortcuts and Lumomamto will run them.
           </Note>
         ) : status.platform === 'win32' ? (
           <Note tone="warn">
-            Windows has no public API to toggle Focus Assist. Lumo will say so instead of changing
+            Windows has no public API to toggle Focus Assist. Lumomamto will say so instead of changing
             your notification settings silently. Enable Focus Assist manually if you need it.
           </Note>
         ) : (
           <Note>
             On Linux, Do Not Disturb uses GNOME&apos;s notification banners setting. Other desktops
-            may not support it; Lumo reports the limitation instead of failing.
+            may not support it; Lumomamto reports the limitation instead of failing.
           </Note>
         )}
       </SettingsPanel>
@@ -362,7 +362,7 @@ export function BatterySection({ status, settings, update }: SectionProps): JSX.
       </SettingsPanel>
 
       <Note>
-        When the guard fires, Lumo releases the system lock but remembers what was on. Plugging
+        When the guard fires, Lumomamto releases the system lock but remembers what was on. Plugging
         back in restores the previous state without you having to flip switches again.
       </Note>
     </div>

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { DeepPartial, LumoStatus, Settings } from '@shared/types';
+import type { DeepPartial, LumomamtoStatus, Settings } from '@shared/types';
 import { cn } from '../../lib/cn';
 import { Icon, type IconName } from '../Icon';
 import { Button, LabeledRow, Switch } from '../ui';
 
 export interface SectionProps {
-  status: LumoStatus;
+  status: LumomamtoStatus;
   settings: Settings;
   update: (patch: DeepPartial<Settings>) => Promise<Settings | null>;
 }

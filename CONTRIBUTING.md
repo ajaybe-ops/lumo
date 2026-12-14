@@ -1,6 +1,6 @@
-# Contributing to Lumo
+# Contributing to Lumomamto
 
-Thanks for taking the time to contribute. Lumo is a small, offline desktop
+Thanks for taking the time to contribute. Lumomamto is a small, offline desktop
 utility; the bar for new code is “does this make the screen behave more
 correctly without adding a failure mode?”
 
@@ -21,8 +21,8 @@ correctly without adding a failure mode?”
 ## Getting started
 
 ```bash
-git clone https://github.com/ajaybe-ops/lumo.git
-cd lumo
+git clone https://github.com/ajaybe-ops/lumomamto.git
+cd lumomamto
 npm install
 npm run dev
 ```
@@ -55,7 +55,7 @@ src/renderer/   React UI for the main and settings windows
 tests/          Vitest suites for everything in src/shared
 ```
 
-Keep the layering intact: renderer → `window.lumo` → IPC → controller →
+Keep the layering intact: renderer → `window.lumomamto` → IPC → controller →
 detectors/power. No renderer code may import from `src/main`.
 
 ## Coding style

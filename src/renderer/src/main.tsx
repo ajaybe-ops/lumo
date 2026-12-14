@@ -4,7 +4,7 @@ import App from './App';
 import './styles.css';
 
 const container = document.getElementById('root');
-if (!container) throw new Error('Lumo root element is missing.');
+if (!container) throw new Error('Lumomamto root element is missing.');
 
 createRoot(container).render(
   <React.StrictMode>

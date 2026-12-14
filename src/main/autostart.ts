@@ -34,7 +34,7 @@ export function applyLaunchAtLogin(enabled: boolean): void {
 
 function applyLinux(enabled: boolean): void {
   const dir = join(homedir(), '.config', 'autostart');
-  const file = join(dir, 'lumo.desktop');
+  const file = join(dir, 'lumomamto.desktop');
   if (!enabled) {
     if (existsSync(file)) rmSync(file, { force: true });
     logger.info('autostart', 'removed Linux autostart entry');
@@ -44,7 +44,7 @@ function applyLinux(enabled: boolean): void {
   const execPath = process.execPath.replace(/"/g, '\\"');
   const contents = `[Desktop Entry]
 Type=Application
-Name=Lumo
+Name=Lumomamto
 Comment=Smart keep-awake utility
 Exec="${execPath}"${app.isPackaged ? '' : ` "${app.getAppPath()}"`}
 X-GNOME-Autostart-enabled=true

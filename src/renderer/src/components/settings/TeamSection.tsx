@@ -30,7 +30,7 @@ export function TeamSection({ status, settings, update }: SectionProps): JSX.Ele
         />
         <ToggleRow
           title="Share my display name"
-          description="When off, teammates only see an anonymous Lumo id. Nothing leaves your subnet."
+          description="When off, teammates only see an anonymous Lumomamto id. Nothing leaves your subnet."
           checked={config.shareName}
           onChange={(shareName) => void update({ team: { shareName } })}
           disabled={!config.enabled}
@@ -107,7 +107,7 @@ export function TeamSection({ status, settings, update }: SectionProps): JSX.Ele
               <li key={peer.id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-ink">
-                    {peer.name ?? `Lumo (${peer.id.slice(0, 4)})`}
+                    {peer.name ?? `Lumomamto (${peer.id.slice(0, 4)})`}
                   </p>
                   <p className="mt-0.5 text-[11px] text-muted">
                     {peer.reason ?? 'Screen pinned awake'}
@@ -125,7 +125,7 @@ export function TeamSection({ status, settings, update }: SectionProps): JSX.Ele
       <Note>
         Privacy by design: opt-in only, broadcast-only while awake, no persistence of peers, no
         names unless explicitly shared, and no external servers. On networks that block broadcast
-        (or with no network), the rest of Lumo keeps working normally.
+        (or with no network), the rest of Lumomamto keeps working normally.
       </Note>
     </div>
   );

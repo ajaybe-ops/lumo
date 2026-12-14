@@ -2,8 +2,8 @@ import type { PresentationSettings } from '@shared/types';
 import { run } from './util/exec';
 import { logger } from './logger';
 
-const DND_SHORTCUT_ON = 'Lumo Presentation On';
-const DND_SHORTCUT_OFF = 'Lumo Presentation Off';
+const DND_SHORTCUT_ON = 'Lumomamto Presentation On';
+const DND_SHORTCUT_OFF = 'Lumomamto Presentation Off';
 
 /**
  * IDEA 4 — Presentation Mode.
@@ -80,8 +80,8 @@ export class PresentationMode {
 
       if (process.platform === 'win32') {
         const script = `
-Add-Type -Namespace LumoPres -Name Native -MemberDefinition '[DllImport("user32.dll", SetLastError = true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);'
-[LumoPres.Native]::SystemParametersInfo(0x0011, 0, [IntPtr]::Zero, 0x01) | Out-Null
+Add-Type -Namespace LumomamtoPres -Name Native -MemberDefinition '[DllImport("user32.dll", SetLastError = true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);'
+[LumomamtoPres.Native]::SystemParametersInfo(0x0011, 0, [IntPtr]::Zero, 0x01) | Out-Null
 `;
         const result = await run('powershell.exe', [
           '-NoProfile',
@@ -118,8 +118,8 @@ Add-Type -Namespace LumoPres -Name Native -MemberDefinition '[DllImport("user32.
         ]);
       } else if (process.platform === 'win32') {
         const script = `
-Add-Type -Namespace LumoPres -Name Native -MemberDefinition '[DllImport("user32.dll", SetLastError = true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);'
-[LumoPres.Native]::SystemParametersInfo(0x0011, 1, [IntPtr]::Zero, 0x01) | Out-Null
+Add-Type -Namespace LumomamtoPres -Name Native -MemberDefinition '[DllImport("user32.dll", SetLastError = true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);'
+[LumomamtoPres.Native]::SystemParametersInfo(0x0011, 1, [IntPtr]::Zero, 0x01) | Out-Null
 `;
         await run('powershell.exe', [
           '-NoProfile',

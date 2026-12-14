@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/ajaybe-ops/lumo/security/advisories/new
+    url: https://github.com/ajaybe-ops/lumomamto/security/advisories/new
     about: Please report vulnerabilities privately, not in a public issue.
   - name: Platform notes and known limitations
-    url: https://github.com/ajaybe-ops/lumo/blob/main/PLATFORM_NOTES.md
+    url: https://github.com/ajaybe-ops/lumomamto/blob/main/PLATFORM_NOTES.md
     about: Check per-OS behaviour before filing a bug.

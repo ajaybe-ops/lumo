@@ -81,7 +81,7 @@ describe('restoreManual', () => {
     expect(restored.remainingMs).toBe(60_000);
   });
 
-  it('clears a timer that expired while Lumo was closed', () => {
+  it('clears a timer that expired while Lumomamto was closed', () => {
     const restored = restoreManual(
       { enabled: true, mode: '15m', expiresAt: NOW - 1, startedAt: NOW - 900_000 },
       NOW,

@@ -1,7 +1,7 @@
 {
-  "name": "lumo",
-  "version": "1.0.0",
-  "description": "Lumo — smart keep-awake utility that only keeps your screen on when it actually needs to.",
+  "name": "lumomamto",
+  "version": "1.1.0",
+  "description": "Lumomamto — smart keep-awake utility that only keeps your screen on when it actually needs to.",
   "main": "./out/main/index.js",
   "author": {
     "name": "Ajay Krishna",
@@ -10,13 +10,13 @@
   },
   "license": "MIT",
   "private": true,
-  "homepage": "https://github.com/ajaybe-ops/lumo#readme",
+  "homepage": "https://github.com/ajaybe-ops/lumomamto#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ajaybe-ops/lumo.git"
+    "url": "git+https://github.com/ajaybe-ops/lumomamto.git"
   },
   "bugs": {
-    "url": "https://github.com/ajaybe-ops/lumo/issues"
+    "url": "https://github.com/ajaybe-ops/lumomamto/issues"
   },
   "keywords": [
     "keep-awake",
@@ -40,6 +40,7 @@
     "test:watch": "vitest",
     "icons": "node scripts/gen-icons.mjs",
     "screenshots": "node scripts/screenshot.mjs",
+    "og": "electron scripts/og-image.mjs",
     "dist": "npm run build && electron-builder",
     "dist:dir": "npm run build && electron-builder --dir",
     "dist:mac": "npm run build && electron-builder --mac",

@@ -1,23 +1,23 @@
 <div align="center">
 
-<img src="resources/icon.png" width="96" height="96" alt="Lumo icon" />
+<img src="resources/icon.png" width="96" height="96" alt="Lumomamto icon" />
 
-# Lumo
+# Lumomamto
 
 **Smart keep-awake for macOS, Windows and Linux — only while it matters.**
 
-[![CI](https://github.com/ajaybe-ops/lumo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ajaybe-ops/lumo/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/ajaybe-ops/lumo?color=2ea043)](https://github.com/ajaybe-ops/lumo/releases/latest)
+[![CI](https://github.com/ajaybe-ops/lumomamto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ajaybe-ops/lumomamto/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ajaybe-ops/lumomamto?color=2ea043)](https://github.com/ajaybe-ops/lumomamto/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)](#platform-notes)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success.svg)](#privacy)
 
-<img src="docs/screenshot-main.png" width="380" alt="Lumo main window: awake on a 30 minute timer, with timer chips, Presentation Mode and the Why am I awake? panel" />
+<img src="docs/screenshot-main.png" width="380" alt="Lumomamto main window: awake on a 30 minute timer, with timer chips, Presentation Mode and the Why am I awake? panel" />
 
 </div>
 
-Lumo keeps your screen awake only when it actually needs to. Instead of a
-single “never sleep” switch you have to remember to turn off, Lumo watches for
+Lumomamto keeps your screen awake only when it actually needs to. Instead of a
+single “never sleep” switch you have to remember to turn off, Lumomamto watches for
 real work — a call, a large download, a compile, a scheduled window — and
 releases the display the moment the work is done.
 
@@ -29,7 +29,7 @@ releases the display the moment the work is done.
 
 ## Download
 
-Grab the latest build from **[Releases](https://github.com/ajaybe-ops/lumo/releases/latest)**:
+Grab the latest build from **[Releases](https://github.com/ajaybe-ops/lumomamto/releases/latest)**:
 
 | Platform | Artefacts |
 | --- | --- |
@@ -98,7 +98,7 @@ npx electron-builder --dir   # unpacked build in dist/, no installer
 Packaging uses electron-builder (`electron-builder.yml`). The app icon lives at
 `build/icon.png`; electron-builder converts it to `.icns`/`.ico`.
 
-## Using Lumo
+## Using Lumomamto
 
 - **Big toggle** turns keep-awake on with your default duration, or releases
   everything if it is already on.
@@ -114,16 +114,16 @@ Packaging uses electron-builder (`electron-builder.yml`). The app icon lives at
   `Ctrl/Cmd+Shift+P` toggles Presentation Mode. Both are editable in Settings.
 - **Quit** is in the tray menu, the main window footer, or the app menu. Closing
   the window only hides it. If the screen is awake and “confirm before quitting”
-  is on, Lumo asks first.
+  is on, Lumomamto asks first.
 
 <div align="center">
 
-<img src="docs/screenshot-settings.png" width="720" alt="Lumo settings: General section with theme, launch at login, and notification options" />
+<img src="docs/screenshot-settings.png" width="720" alt="Lumomamto settings: General section with theme, launch at login, and notification options" />
 
 </div>
 
 Every detector has its own section in Settings, with live status next to the
-switch so you can see what Lumo is looking at before you turn it on.
+switch so you can see what Lumomamto is looking at before you turn it on.
 
 ## How the decision works
 
@@ -152,7 +152,7 @@ transition and releases on 1 → 0. Overlapping calls are serialised.
 ```
 src/
 ├── shared/                  # Dependency-free logic shared by all processes
-│   ├── types.ts             # Domain types + window.lumo contract
+│   ├── types.ts             # Domain types + window.lumomamto contract
 │   ├── ipc.ts               # Channel names (single source of truth)
 │   ├── ruleEngine.ts        # The decision
 │   ├── timer.ts             # Manual timer state machine
@@ -176,7 +176,7 @@ src/
 │   ├── core/PowerLockManager.ts
 │   ├── power/               # Per-OS backends
 │   └── detectors/           # Thin polling wrappers
-├── preload/index.ts         # contextBridge → window.lumo
+├── preload/index.ts         # contextBridge → window.lumomamto
 └── renderer/
     ├── index.html           # Main window
     ├── settings.html        # Settings window
@@ -186,7 +186,7 @@ src/
 ### Security posture
 
 - `nodeIntegration: false`, `contextIsolation: true`.
-- The renderer only sees the typed `window.lumo` API; no `ipcRenderer`, no
+- The renderer only sees the typed `window.lumomamto` API; no `ipcRenderer`, no
   Node globals, no filesystem access.
 - Every IPC handler validates its arguments and errors are re-thrown as friendly
   messages.
@@ -199,7 +199,7 @@ src/
 
 ## What happens on quit, crash or suspend
 
-Lumo takes crash safety seriously — a keep-awake utility that strands a display
+Lumomamto takes crash safety seriously — a keep-awake utility that strands a display
 awake is worse than no utility.
 
 | Situation | Behaviour |
@@ -209,10 +209,10 @@ awake is worse than no utility.
 | Uncaught exception | Synchronous lock kill, exit code 1 |
 | Renderer crash | Main process continues; the lock is unaffected and the window can be reopened |
 | OS suspend | Lock released; on resume, schedule and battery are refreshed and the decision is recomputed |
-| Hard kill (SIGKILL) | Backend watchdog notices Lumo’s PID is gone: `caffeinate -w`, the Windows PowerShell loop, and the Linux `systemd-inhibit` watcher all exit on their own |
+| Hard kill (SIGKILL) | Backend watchdog notices Lumomamto’s PID is gone: `caffeinate -w`, the Windows PowerShell loop, and the Linux `systemd-inhibit` watcher all exit on their own |
 
 If the native backend cannot start (locked-down PowerShell, missing logind,
-no X11), Lumo falls back to Electron’s `powerSaveBlocker` and marks the mode as
+no X11), Lumomamto falls back to Electron’s `powerSaveBlocker` and marks the mode as
 degraded in diagnostics.
 
 ## Tests
@@ -230,20 +230,20 @@ filter and the reference-counted lock manager.
 
 Settings are stored with `electron-store` in the OS user-data directory:
 
-- macOS: `~/Library/Application Support/Lumo/lumo.json`
-- Windows: `%APPDATA%\Lumo\lumo.json`
-- Linux: `~/.config/Lumo/lumo.json`
+- macOS: `~/Library/Application Support/Lumomamto/lumomamto.json`
+- Windows: `%APPDATA%\Lumomamto\lumomamto.json`
+- Linux: `~/.config/Lumomamto/lumomamto.json`
 
-Logs rotate at 1 MB next to the settings file (`lumo.log`). “Copy diagnostics”
+Logs rotate at 1 MB next to the settings file (`lumomamto.log`). “Copy diagnostics”
 in About produces a redacted snapshot of status, detector states, lock backend
 and settings.
 
 ## Privacy
 
-Lumo is built to be boring about data:
+Lumomamto is built to be boring about data:
 
 - **No telemetry, no analytics, no crash reporting.** Nothing is transmitted.
-- **No update checker.** Lumo never contacts a server, including this one.
+- **No update checker.** Lumomamto never contacts a server, including this one.
 - **No accounts.** There is nothing to sign in to.
 - **Local files only.** Settings and a rotating local log live in the OS
   user-data folder. “Copy diagnostics” is a manual, redacted clipboard action.

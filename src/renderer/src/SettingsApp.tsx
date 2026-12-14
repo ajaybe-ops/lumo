@@ -18,7 +18,7 @@ import {
 import type { SectionProps } from './components/settings/Controls';
 import { api } from './lib/api';
 import { cn } from './lib/cn';
-import { useLumo, useTheme, useToasts } from './lib/useLumo';
+import { useLumomamto, useTheme, useToasts } from './lib/useLumomamto';
 
 interface NavItem {
   id: SettingsSection;
@@ -60,7 +60,7 @@ const SECTION_META: Record<SettingsSection, { label: string; description: string
   general: { label: 'General', description: 'Appearance, startup and notifications.' },
   timers: {
     label: 'Timers & hotkeys',
-    description: 'Choose how long Lumo stays awake and how to control it.',
+    description: 'Choose how long Lumomamto stays awake and how to control it.',
   },
   meeting: {
     label: 'Meeting Guardian',
@@ -101,7 +101,7 @@ const SECTION_META: Record<SettingsSection, { label: string; description: string
 };
 
 export default function SettingsApp(): JSX.Element {
-  const { status, settings, loading, error, updateSettings, clearError } = useLumo();
+  const { status, settings, loading, error, updateSettings, clearError } = useLumomamto();
   const { toasts, dismiss } = useToasts();
   const [section, setSection] = useState<SettingsSection>('general');
   useTheme(settings);
@@ -156,7 +156,7 @@ export default function SettingsApp(): JSX.Element {
             <Icon name="moon" className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-semibold leading-4">Lumo</p>
+            <p className="text-sm font-semibold leading-4">Lumomamto</p>
             <p className="text-[9px] uppercase tracking-[0.16em] text-muted">Settings</p>
           </div>
         </div>

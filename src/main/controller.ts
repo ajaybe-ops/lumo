@@ -9,7 +9,7 @@ import type {
   DetectorSnapshot,
   HotkeySettings,
   HotkeyStatus,
-  LumoStatus,
+  LumomamtoStatus,
   ManualState,
   Settings,
   TeamState,
@@ -32,22 +32,22 @@ import { applySettingsPatch } from './util/settings';
 import { logger } from './logger';
 
 export interface ControllerHooks {
-  broadcastStatus(status: LumoStatus): void;
+  broadcastStatus(status: LumomamtoStatus): void;
   broadcastSettings(settings: Settings): void;
   pushToast(toast: Toast): void;
-  onTrayUpdate(status: LumoStatus): void;
+  onTrayUpdate(status: LumomamtoStatus): void;
   registerHotkeys(hotkeys: HotkeySettings): HotkeyStatus;
   applyLaunchAtLogin(enabled: boolean): void;
 }
 
 /**
- * Lumo's brain.
+ * Lumomamto's brain.
  *
  * Owns the single source of truth (settings + manual timer + presentation),
  * polls detectors, evaluates the pure rule engine once per second, and drives
  * exactly one reference-counted power lock.
  */
-export class LumoController {
+export class LumomamtoController {
   private settings: Settings;
   private manual: ManualState;
   private readonly meeting: MeetingDetector;
@@ -157,7 +157,7 @@ export class LumoController {
     this.ticker = setInterval(() => this.tick(), 1000);
   }
 
-  get status(): LumoStatus {
+  get status(): LumomamtoStatus {
     return this.buildStatus(Date.now());
   }
 
@@ -219,7 +219,7 @@ export class LumoController {
     return this.settings;
   }
 
-  async setManualEnabled(enabled: boolean): Promise<LumoStatus> {
+  async setManualEnabled(enabled: boolean): Promise<LumomamtoStatus> {
     if (!enabled) {
       this.manual = stopManual(this.manual.mode);
       writeManual(this.manual);
@@ -235,7 +235,7 @@ export class LumoController {
     return this.status;
   }
 
-  async setTimer(mode: TimerMode): Promise<LumoStatus> {
+  async setTimer(mode: TimerMode): Promise<LumomamtoStatus> {
     const safeMode = this.guardInfiniteMode(mode);
     this.manual = startManual(safeMode, Date.now());
     writeManual(this.manual);
@@ -245,7 +245,7 @@ export class LumoController {
   }
 
   /** Extend the current timer (tray +15/+30/+60) or start one. */
-  async extendTimer(minutes: number): Promise<LumoStatus> {
+  async extendTimer(minutes: number): Promise<LumomamtoStatus> {
     const safeMinutes = Math.max(1, Math.min(24 * 60, Math.round(minutes)));
     if (this.manual.enabled && this.manual.expiresAt !== null) {
       const expiresAt = Math.max(Date.now(), this.manual.expiresAt) + safeMinutes * 60_000;
@@ -257,7 +257,7 @@ export class LumoController {
       writeManual(this.manual);
       this.toast('info', `Added ${safeMinutes} minutes`, 'Your timer has been extended.');
     } else if (this.manual.enabled) {
-      this.toast('info', 'Already unlimited', 'Lumo is set to stay awake until you turn it off.');
+      this.toast('info', 'Already unlimited', 'Lumomamto is set to stay awake until you turn it off.');
     } else {
       const mode: TimerMode =
         safeMinutes === 15
@@ -280,7 +280,7 @@ export class LumoController {
     return this.status;
   }
 
-  async toggle(): Promise<LumoStatus> {
+  async toggle(): Promise<LumomamtoStatus> {
     const on = this.manual.enabled || this.presentation.isActive;
     if (on) {
       if (this.presentation.isActive) await this.stopPresentation();
@@ -300,7 +300,7 @@ export class LumoController {
     return this.status;
   }
 
-  async startPresentation(): Promise<LumoStatus> {
+  async startPresentation(): Promise<LumomamtoStatus> {
     if (!this.presentation.isActive) {
       const notes = await this.presentation.start(this.settings.presentation);
       this.presentationSince = Date.now();
@@ -316,7 +316,7 @@ export class LumoController {
     return this.status;
   }
 
-  async stopPresentation(): Promise<LumoStatus> {
+  async stopPresentation(): Promise<LumomamtoStatus> {
     if (this.presentation.isActive) {
       await this.presentation.stop(this.settings.presentation);
       this.presentationSince = null;
@@ -467,7 +467,7 @@ export class LumoController {
     this.hooks.onTrayUpdate(status);
   }
 
-  private buildStatus(now: number): LumoStatus {
+  private buildStatus(now: number): LumomamtoStatus {
     const detectors = this.collectDetectors();
     const decision = evaluateRules({
       now,
@@ -524,7 +524,7 @@ export class LumoController {
       detail:
         teamState.peers.length > 0
           ? teamState.peers
-              .map((peer) => peer.name ?? `Lumo (${peer.id.slice(0, 4)})`)
+              .map((peer) => peer.name ?? `Lumomamto (${peer.id.slice(0, 4)})`)
               .slice(0, 4)
               .join(', ')
           : teamState.enabled
@@ -614,7 +614,7 @@ export class LumoController {
       this.toast('warning', 'Battery guard paused keep-awake', decision.battery.detail);
       logger.warn('battery', 'forced release', decision.battery.detail);
     } else if ((previous === 'release' || previous === 'warning') && next === 'charging') {
-      this.toast('info', 'Power connected', 'Battery guard is no longer holding Lumo back.');
+      this.toast('info', 'Power connected', 'Battery guard is no longer holding Lumomamto back.');
     }
   }
 
@@ -643,7 +643,7 @@ export class LumoController {
     this.toast(
       'warning',
       'Infinite keep-awake is disabled',
-      'Proof-of-Work mode is on, so Lumo capped the timer at 2 hours.',
+      'Proof-of-Work mode is on, so Lumomamto capped the timer at 2 hours.',
     );
     return '2h';
   }

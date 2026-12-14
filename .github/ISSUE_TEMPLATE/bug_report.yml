@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a reproducible problem with Lumo.
+description: Report a reproducible problem with Lumomamto.
 labels: ['bug']
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping make Lumo better. Please include enough detail to
+        Thanks for helping make Lumomamto better. Please include enough detail to
         reproduce the problem without guessing.
 
         *Never paste personal paths, file names, or anything private.*
@@ -49,7 +49,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Lumo version
+      label: Lumomamto version
       description: Shown in Settings → About, or the release you downloaded.
       placeholder: 1.0.0
     validations:
@@ -58,7 +58,7 @@ body:
   - type: dropdown
     id: install
     attributes:
-      label: How are you running Lumo?
+      label: How are you running Lumomamto?
       options:
         - Packaged installer / release build
         - From source (npm run dev)
@@ -77,7 +77,7 @@ body:
     id: logs
     attributes:
       label: Relevant log lines (optional)
-      description: Lumo never sends logs anywhere. They live in the user-data folder (see PLATFORM_NOTES.md).
+      description: Lumomamto never sends logs anywhere. They live in the user-data folder (see PLATFORM_NOTES.md).
       render: text
 
   - type: checkboxes

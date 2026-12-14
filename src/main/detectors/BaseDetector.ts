@@ -17,7 +17,7 @@ export interface BaseDetectorOptions {
 }
 
 /**
- * Common lifecycle for every Lumo detector.
+ * Common lifecycle for every Lumomamto detector.
  *
  * Guarantees:
  *  - start/stop are idempotent; no timer outlives `stop()`

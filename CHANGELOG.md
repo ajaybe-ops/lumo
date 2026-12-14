@@ -1,12 +1,34 @@
 # Changelog
 
-All notable changes to Lumo are documented here. The format follows
+All notable changes to Lumomamto are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — 2026-12-14
+
+Lumo is now **Lumomamto**. Same app, same privacy, a new name, a new home and
+a proper landing page.
+
+### Changed
+
+- Renamed the product, window titles, tray tooltip, notifications, diagnostics
+  and every settings label to Lumomamto.
+- New bundle identifier (`app.lumomamto.keepawake`) and artifact names, so
+  builds are now `Lumomamto-Setup-*.exe`, `Lumomamto-*.dmg` and so on.
+- The configuration folder moves to `%APPDATA%\Lumomamto` (macOS:
+  `~/Library/Application Support/Lumomamto`, Linux:
+  `~/.config/Lumomamto`). Existing 1.0.0 settings are not migrated.
+- The repository, badges, issue templates and release links moved to
+  `github.com/ajaybe-ops/lumomamto` (GitHub redirects the old URLs).
+
+### Added
+
+- A landing site in `site/` with the product tour, live download detection and
+  the privacy story, deployable as a static site.
+
 ## [1.0.0] — 2026-12-12
 
-First release. Lumo keeps the screen awake only while something actually needs
+First release. Lumomamto keeps the screen awake only while something actually needs
 it, and explains every decision.
 
 ### Added
@@ -49,4 +71,4 @@ it, and explains every decision.
   are restricted to `https:` and opened in the OS browser.
 - No network access of any kind except the optional Team Awake UDP broadcast.
 
-[1.0.0]: https://github.com/ajaybe-ops/lumo/releases/tag/v1.0.0
+[1.0.0]: https://github.com/ajaybe-ops/lumomamto/releases/tag/v1.0.0

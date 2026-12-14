@@ -1,6 +1,6 @@
 import { Menu, Tray, app, nativeImage } from 'electron';
-import type { LumoStatus, Toast } from '@shared/types';
-import type { LumoController } from './controller';
+import type { LumomamtoStatus, Toast } from '@shared/types';
+import type { LumomamtoController } from './controller';
 import type { WindowManager } from './windows';
 import { formatDuration } from '@shared/format';
 import { resourcePath } from './util/resources';
@@ -18,7 +18,7 @@ export class TrayController {
   private lastTooltip = '';
 
   constructor(
-    private readonly controller: LumoController,
+    private readonly controller: LumomamtoController,
     private readonly windows: WindowManager,
   ) {
     this.tray = this.createTray();
@@ -28,7 +28,7 @@ export class TrayController {
   private createTray(): Tray | null {
     try {
       const tray = new Tray(loadIcon('off'));
-      tray.setToolTip('Lumo');
+      tray.setToolTip('Lumomamto');
       if (process.platform === 'darwin') {
         tray.setIgnoreDoubleClickEvents(true);
       }
@@ -43,7 +43,7 @@ export class TrayController {
     }
   }
 
-  setStatus(status: LumoStatus): void {
+  setStatus(status: LumomamtoStatus): void {
     if (!this.tray) return;
     const iconName =
       !status.awake ? 'off' : status.mode === 'smart' ? 'auto' : 'active';
@@ -72,22 +72,22 @@ export class TrayController {
     this.tray.setContextMenu(this.buildMenu(status));
   }
 
-  private tooltipFor(status: LumoStatus): string {
+  private tooltipFor(status: LumomamtoStatus): string {
     if (!status.awake) {
-      if (status.decision.forcedRelease) return `Lumo — Paused: ${status.decision.forcedRelease.label}`;
-      return 'Lumo — Screen can sleep';
+      if (status.decision.forcedRelease) return `Lumomamto — Paused: ${status.decision.forcedRelease.label}`;
+      return 'Lumomamto — Screen can sleep';
     }
     if (status.manual.remainingMs !== null) {
-      return `Lumo — Screen stays awake — ${formatDuration(status.manual.remainingMs)} left`;
+      return `Lumomamto — Screen stays awake — ${formatDuration(status.manual.remainingMs)} left`;
     }
     if (status.mode === 'smart') {
       const reason = status.decision.reasons[0]?.label ?? 'Smart mode';
-      return `Lumo — Auto: ${reason}`;
+      return `Lumomamto — Auto: ${reason}`;
     }
-    return 'Lumo — Screen stays awake';
+    return 'Lumomamto — Screen stays awake';
   }
 
-  private buildMenu(status: LumoStatus): Menu {
+  private buildMenu(status: LumomamtoStatus): Menu {
     const awake = status.awake;
     const remaining =
       status.manual.remainingMs !== null ? ` — ${formatDuration(status.manual.remainingMs)} left` : '';
@@ -127,10 +127,10 @@ export class TrayController {
         enabled: false,
       },
       { type: 'separator' },
-      { label: 'Open Lumo', click: () => this.windows.showMain() },
+      { label: 'Open Lumomamto', click: () => this.windows.showMain() },
       { label: 'Settings…', click: () => this.windows.openSettings() },
       { type: 'separator' },
-      { label: 'Quit Lumo', click: () => app.quit() },
+      { label: 'Quit Lumomamto', click: () => app.quit() },
     ]);
   }
 

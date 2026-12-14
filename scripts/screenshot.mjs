@@ -3,7 +3,7 @@
  * Regenerates the README screenshots from the real app.
  *
  * Requirements: `npm run build` first, and Node 22+ (built-in WebSocket).
- * The app is launched with an isolated `--user-data-dir`, so your own Lumo
+ * The app is launched with an isolated `--user-data-dir`, so your own Lumomamto
  * settings are never touched.
  *
  *   npm run screenshots
@@ -21,6 +21,10 @@ const require = createRequire(import.meta.url);
 const electronPath = require('electron');
 const root = resolve(import.meta.dirname, '..');
 const docs = join(root, 'docs');
+const siteAssets = join(root, 'site', 'assets');
+const siteNames = {
+  'screenshot-main.png': 'app-main.png',
+};
 const port = 9333;
 
 const delay = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -121,7 +125,15 @@ async function captureClip(client, file, clip) {
     clip: { ...clip, scale: 2 },
   });
   await writeFile(join(docs, file), Buffer.from(data, 'base64'));
-  console.log(`wrote docs/${file} (${Math.round(clip.width * 2)}×${Math.round(clip.height * 2)})`);
+  const siteName = siteNames[file];
+  if (siteName) {
+    await mkdir(siteAssets, { recursive: true });
+    await writeFile(join(siteAssets, siteName), Buffer.from(data, 'base64'));
+  }
+  console.log(
+    `wrote docs/${file} (${Math.round(clip.width * 2)}×${Math.round(clip.height * 2)})` +
+      (siteName ? ` and site/assets/${siteName}` : ''),
+  );
 }
 
 async function hideScrollbars(client) {
@@ -140,16 +152,16 @@ async function main() {
     throw new Error('Build the app first: npm run build');
   }
   if ((await pageTargets()).length > 0) {
-    throw new Error(`Port ${port} is already in use. Close the other Lumo instance or the debugger.`);
+    throw new Error(`Port ${port} is already in use. Close the other Lumomamto instance or the debugger.`);
   }
 
   await mkdir(docs, { recursive: true });
-  const userData = await mkdtemp(join(tmpdir(), 'lumo-shots-'));
+  const userData = await mkdtemp(join(tmpdir(), 'lumomamto-shots-'));
   const now = Date.now();
 
   // A clean demo state: a 30-minute timer, no smart modes, dark theme.
   await writeFile(
-    join(userData, 'lumo.json'),
+    join(userData, 'lumomamto.json'),
     JSON.stringify(
       {
         settings: {
@@ -182,7 +194,7 @@ async function main() {
   );
 
   try {
-    const main = await waitForTarget((target) => target.title === 'Lumo');
+    const main = await waitForTarget((target) => target.title === 'Lumomamto');
     const client = await connect(main.webSocketDebuggerUrl);
     await client.send('Page.enable');
     await waitForUi(client, 'Why am I awake?');
@@ -224,7 +236,7 @@ async function main() {
     //     fixed-height layout, so grow the viewport until the content fits and
     //     the capture shows every card instead of a scrollbar and a hard cut.
     await evaluate(client, "document.querySelector('[aria-label=\"Open settings\"]')?.click()");
-    const settings = await waitForTarget((target) => target.title === 'Lumo Settings');
+    const settings = await waitForTarget((target) => target.title === 'Lumomamto Settings');
     const settingsClient = await connect(settings.webSocketDebuggerUrl);
     await settingsClient.send('Page.enable');
     await waitForUi(settingsClient, 'General');

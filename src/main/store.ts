@@ -24,7 +24,7 @@ interface PersistedState {
 }
 
 const store = new Store<PersistedState>({
-  name: 'lumo',
+  name: 'lumomamto',
   defaults: {
     settings: DEFAULT_SETTINGS,
     manual: DEFAULT_MANUAL,

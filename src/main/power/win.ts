@@ -12,7 +12,7 @@ const ES_DISPLAY_REQUIRED = 0x00000002;
  */
 const FLAGS = ES_CONTINUOUS + ES_SYSTEM_REQUIRED + ES_DISPLAY_REQUIRED;
 
-const READY_MARKER = 'LUMO_READY';
+const READY_MARKER = 'LUMOMAMTO_READY';
 const READY_TIMEOUT_MS = 8000;
 
 /**
@@ -21,8 +21,8 @@ const READY_TIMEOUT_MS = 8000;
  *
  * The flag belongs to the calling thread and is cleared when that thread exits,
  * so a one-shot call is useless. We keep a hidden PowerShell process alive that
- * holds the request and re-asserts it. The script polls Lumo's PID and exits if
- * Lumo dies, which clears the request even on a hard crash.
+ * holds the request and re-asserts it. The script polls Lumomamto's PID and exits if
+ * Lumomamto dies, which clears the request even on a hard crash.
  *
  * PowerShell startup and `Add-Type` compilation take a variable amount of time,
  * so engagement is confirmed with a stdout marker rather than a fixed delay.
@@ -43,18 +43,18 @@ export class WindowsPowerBackend implements PowerBackend {
 $ErrorActionPreference = 'Stop'
 try {
   $parentPid = ${Math.floor(process.pid)}
-  Add-Type -Namespace LumoPower -Name Native -MemberDefinition '[DllImport("kernel32.dll", SetLastError = true)] public static extern uint SetThreadExecutionState(uint esFlags);'
+  Add-Type -Namespace LumomamtoPower -Name Native -MemberDefinition '[DllImport("kernel32.dll", SetLastError = true)] public static extern uint SetThreadExecutionState(uint esFlags);'
   $flags = [uint32]${FLAGS}
-  [void][LumoPower.Native]::SetThreadExecutionState($flags)
+  [void][LumomamtoPower.Native]::SetThreadExecutionState($flags)
   Write-Output '${READY_MARKER}'
   while ($true) {
     if (-not (Get-Process -Id $parentPid -ErrorAction SilentlyContinue)) { break }
     Start-Sleep -Seconds 5
-    [void][LumoPower.Native]::SetThreadExecutionState($flags)
+    [void][LumomamtoPower.Native]::SetThreadExecutionState($flags)
   }
-  [void][LumoPower.Native]::SetThreadExecutionState([uint32]${ES_CONTINUOUS})
+  [void][LumomamtoPower.Native]::SetThreadExecutionState([uint32]${ES_CONTINUOUS})
 } catch {
-  Write-Output ('LUMO_FAIL: ' + $_.Exception.Message)
+  Write-Output ('LUMOMAMTO_FAIL: ' + $_.Exception.Message)
   exit 1
 }
 `;

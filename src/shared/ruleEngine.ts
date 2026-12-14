@@ -30,7 +30,7 @@ export interface RuleEngineInput {
 }
 
 /**
- * The single decision point for Lumo.
+ * The single decision point for Lumomamto.
  *
  *   keep awake  = manual OR presentation OR any enabled smart detector
  *                 OR any active schedule rule

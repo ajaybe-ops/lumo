@@ -1,8 +1,8 @@
-import type { LumoApi, PlatformInfo } from '@shared/types';
+import type { LumomamtoApi, PlatformInfo } from '@shared/types';
 import { useEffect, useState } from 'react';
 import { errorMessage } from './cn';
 
-export const api: LumoApi = window.lumo;
+export const api: LumomamtoApi = window.lumomamto;
 
 export function usePlatformInfo(): PlatformInfo | null {
   const [info, setInfo] = useState<PlatformInfo | null>(null);

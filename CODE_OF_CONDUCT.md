@@ -2,7 +2,7 @@
 
 ## Our pledge
 
-We want participating in Lumo to be a harassment-free experience for everyone,
+We want participating in Lumomamto to be a harassment-free experience for everyone,
 regardless of age, body size, visible or invisible disability, ethnicity, sex
 characteristics, gender identity and expression, level of experience,
 education, socio-economic status, nationality, personal appearance, race,

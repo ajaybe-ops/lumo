@@ -5,12 +5,12 @@ import { WhyPanel } from './components/WhyPanel';
 import { Badge, Button, Card, IconButton } from './components/ui';
 import { api } from './lib/api';
 import { cn } from './lib/cn';
-import { useCountdown, useLumo, useTheme, useToasts } from './lib/useLumo';
+import { useCountdown, useLumomamto, useTheme, useToasts } from './lib/useLumomamto';
 import { formatDuration } from '@shared/format';
 import type { DeepPartial, DetectorId, Settings } from '@shared/types';
 
 export default function App(): JSX.Element {
-  const { status, settings, loading, error, clearError } = useLumo();
+  const { status, settings, loading, error, clearError } = useLumomamto();
   const { toasts, dismiss } = useToasts();
   useTheme(settings);
   const remaining = useCountdown(status);
@@ -22,7 +22,7 @@ export default function App(): JSX.Element {
           <span className="flex h-12 w-12 animate-breathe items-center justify-center rounded-2xl bg-accent text-white">
             <Icon name="moon" className="h-6 w-6" />
           </span>
-          <p className="text-xs text-muted">Waking Lumo…</p>
+          <p className="text-xs text-muted">Waking Lumomamto…</p>
         </div>
       </div>
     );
@@ -32,7 +32,7 @@ export default function App(): JSX.Element {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas px-8 text-center">
         <Icon name="alert" className="h-6 w-6 text-warn" />
-        <p className="text-sm font-medium">Lumo could not reach its main process.</p>
+        <p className="text-sm font-medium">Lumomamto could not reach its main process.</p>
         <p className="text-xs text-muted">{error ?? 'Unknown error.'}</p>
         <Button size="sm" variant="secondary" onClick={() => window.location.reload()}>
           Reload window
@@ -74,7 +74,7 @@ export default function App(): JSX.Element {
           .join(' · ')
       : settings.meeting.enabled || settings.download.enabled || settings.process.enabled
         ? 'Watching for meetings, downloads and long jobs.'
-        : 'Turn Lumo on whenever you need the screen to stay awake.';
+        : 'Turn Lumomamto on whenever you need the screen to stay awake.';
 
   const run = (promise: Promise<unknown>): void => {
     void promise.catch(() => undefined);
@@ -93,7 +93,7 @@ export default function App(): JSX.Element {
               <Icon name="moon" className="h-[18px] w-[18px]" />
             </span>
             <div>
-              <p className="text-sm font-semibold leading-4">Lumo</p>
+              <p className="text-sm font-semibold leading-4">Lumomamto</p>
               <p className="text-[9px] uppercase tracking-[0.18em] text-muted">
                 Smart keep-awake
               </p>

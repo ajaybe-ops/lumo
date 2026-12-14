@@ -7,7 +7,7 @@ export interface HotkeyHandlers {
 }
 
 /**
- * Register (or re-register) Lumo's global shortcuts.
+ * Register (or re-register) Lumomamto's global shortcuts.
  *
  * Accelerators are user editable, so registration is attempted defensively:
  * invalid strings and shortcuts owned by other apps produce a visible error in

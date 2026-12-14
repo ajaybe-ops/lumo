@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Lumo stays deliberately small, offline and power-tool-like. Proposals
+        Lumomamto stays deliberately small, offline and power-tool-like. Proposals
         that add network access, accounts or telemetry will be declined, but
         better detection and clearer explanations are always welcome.
 
@@ -13,7 +13,7 @@ body:
     id: problem
     attributes:
       label: What problem are you trying to solve?
-      description: Describe the situation where Lumo released too early, held on too long, or was confusing.
+      description: Describe the situation where Lumomamto released too early, held on too long, or was confusing.
     validations:
       required: true
 
@@ -21,7 +21,7 @@ body:
     id: proposal
     attributes:
       label: Proposed change
-      description: How should Lumo behave? Include a rule or detector sketch if you have one.
+      description: How should Lumomamto behave? Include a rule or detector sketch if you have one.
     validations:
       required: true
 
@@ -36,5 +36,5 @@ body:
     attributes:
       label: Project constraints
       options:
-        - label: This keeps Lumo fully offline (no HTTP, telemetry, or accounts).
+        - label: This keeps Lumomamto fully offline (no HTTP, telemetry, or accounts).
           required: true

@@ -7,7 +7,7 @@ import type { PowerBackend } from './types';
  *
  * `systemd-inhibit --what=idle:sleep --mode=block sh -c "<watcher>"`
  * keeps an inhibitor lock for as long as the watcher runs. The watcher polls
- * Lumo's PID so the lock disappears with the app even after a hard crash.
+ * Lumomamto's PID so the lock disappears with the app even after a hard crash.
  *
  * Fallback for systems without logind: `xset s off -dpms`. This unavoidably
  * replaces the user's X11 blanking settings; we restore the common default
@@ -48,7 +48,7 @@ export class LinuxPowerBackend implements PowerBackend {
         'systemd-inhibit',
         [
           '--what=idle:sleep',
-          '--who=Lumo',
+          '--who=Lumomamto',
           '--why=Smart keep-awake',
           '--mode=block',
           'sh',

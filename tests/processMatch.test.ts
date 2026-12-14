@@ -65,10 +65,10 @@ describe('findMatchingProcesses', () => {
     expect(matches[1]?.pattern).toBe('cargo');
   });
 
-  it('respects ignored pids (Lumo itself, its helpers)', () => {
+  it('respects ignored pids (Lumomamto itself, its helpers)', () => {
     const matches = findMatchingProcesses(
-      [proc(42, 'lumo', 'lumo-hold'), proc(43, 'make', 'make all')],
-      ['lumo-hold', 'make'],
+      [proc(42, 'lumomamto', 'lumomamto-hold'), proc(43, 'make', 'make all')],
+      ['lumomamto-hold', 'make'],
       [42],
     );
     expect(matches).toHaveLength(1);

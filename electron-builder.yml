@@ -1,6 +1,6 @@
-appId: app.lumo.keepawake
-productName: Lumo
-copyright: Copyright © 2026 Lumo
+appId: app.lumomamto.keepawake
+productName: Lumomamto
+copyright: Copyright © 2026 Lumomamto
 
 directories:
   buildResources: build
@@ -38,9 +38,9 @@ mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     LSUIElement: false
-    NSAppleEventsUsageDescription: Lumo uses AppleScript only to toggle Focus / Do Not Disturb when Presentation Mode is enabled.
-    NSCameraUsageDescription: Lumo reads whether the camera is in use to detect meetings. It never records.
-    NSMicrophoneUsageDescription: Lumo reads whether the microphone is in use to detect meetings. It never records.
+    NSAppleEventsUsageDescription: Lumomamto uses AppleScript only to toggle Focus / Do Not Disturb when Presentation Mode is enabled.
+    NSCameraUsageDescription: Lumomamto reads whether the camera is in use to detect meetings. It never records.
+    NSMicrophoneUsageDescription: Lumomamto reads whether the microphone is in use to detect meetings. It never records.
 
 dmg:
   artifactName: ${productName}-${version}-${arch}.${ext}
@@ -68,7 +68,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Lumo
+  shortcutName: Lumomamto
   deleteAppDataOnUninstall: false
 
 linux:
@@ -78,7 +78,7 @@ linux:
   category: Utility
   icon: build/icon.png
   synopsis: Smart keep-awake utility
-  description: Lumo keeps your screen awake only when it needs to, using smart detectors and rules.
+  description: Lumomamto keeps your screen awake only when it needs to, using smart detectors and rules.
   artifactName: ${productName}-${version}-${arch}.${ext}
 
 appImage:

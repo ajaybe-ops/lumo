@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates Lumo's PNG artwork with zero dependencies.
+ * Generates Lumomamto's PNG artwork with zero dependencies.
  *
  * Outputs:
  *   build/icon.png           1024×1024 app icon (electron-builder converts it
@@ -9,7 +9,7 @@
  *   resources/tray/active.png, auto.png, off.png   44×44 status icons
  *
  * The mark is a crescent moon: "screen is resting" that becomes a bright
- * accent when Lumo holds the lock.
+ * accent when Lumomamto holds the lock.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -189,7 +189,7 @@ function write(relative, buffer) {
   console.log(`  ${relative}  ${(buffer.length / 1024).toFixed(1)} KB`);
 }
 
-console.log('Generating Lumo artwork…');
+console.log('Generating Lumomamto artwork…');
 write('build/icon.png', makeAppIcon(1024));
 write('resources/icon.png', makeWindowIcon(512));
 for (const [name, color] of [

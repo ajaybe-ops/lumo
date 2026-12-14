@@ -6,8 +6,8 @@ import {
   type MenuItemConstructorOptions,
 } from 'electron';
 import { IPC } from '@shared/ipc';
-import type { HotkeySettings, LumoStatus, Settings, Toast } from '@shared/types';
-import { LumoController } from './controller';
+import type { HotkeySettings, LumomamtoStatus, Settings, Toast } from '@shared/types';
+import { LumomamtoController } from './controller';
 import { WindowManager } from './windows';
 import { TrayController } from './tray';
 import { registerIpcHandlers } from './ipcHandlers';
@@ -16,10 +16,10 @@ import { registerHotkeys, unregisterHotkeys } from './hotkeys';
 import { isDev } from './util/resources';
 import { logger } from './logger';
 
-const APP_ID = 'app.lumo.keepawake';
+const APP_ID = 'app.lumomamto.keepawake';
 
 let windows: WindowManager | null = null;
-let controller: LumoController | null = null;
+let controller: LumomamtoController | null = null;
 let tray: TrayController | null = null;
 let shuttingDown = false;
 let promptOpen = false;
@@ -39,7 +39,7 @@ function bootstrap(): void {
   });
 
   app.on('window-all-closed', () => {
-    // Tray app: closing the window must not quit Lumo. Quit happens from the
+    // Tray app: closing the window must not quit Lumomamto. Quit happens from the
     // tray menu, Cmd+Q, or the main-process shutdown path.
   });
 
@@ -92,12 +92,12 @@ function bootstrap(): void {
 }
 
 async function startApp(): Promise<void> {
-  logger.info('app', `Lumo ${app.getVersion()} starting on ${process.platform}`);
+  logger.info('app', `Lumomamto ${app.getVersion()} starting on ${process.platform}`);
 
   windows = new WindowManager();
 
-  controller = new LumoController({
-    broadcastStatus: (status: LumoStatus) => {
+  controller = new LumomamtoController({
+    broadcastStatus: (status: LumomamtoStatus) => {
       windows?.send(IPC.eventsStatus, status);
       tray?.setStatus(status);
     },
@@ -108,7 +108,7 @@ async function startApp(): Promise<void> {
       windows?.send(IPC.eventsToast, toast);
       showNativeToast(toast);
     },
-    onTrayUpdate: (status: LumoStatus) => {
+    onTrayUpdate: (status: LumomamtoStatus) => {
       tray?.setStatus(status);
     },
     registerHotkeys: (hotkeys: HotkeySettings) => {
@@ -160,8 +160,8 @@ async function confirmQuit(): Promise<boolean> {
       buttons: ['Quit anyway', 'Stay awake'],
       defaultId: 1,
       cancelId: 1,
-      title: 'Quit Lumo?',
-      message: 'Lumo is keeping your screen awake.',
+      title: 'Quit Lumomamto?',
+      message: 'Lumomamto is keeping your screen awake.',
       detail: `${status.decision.reasons[0]?.label ?? 'A smart trigger'} is active. Quitting releases the keep-awake lock.`,
       noLink: true,
     });
@@ -184,7 +184,7 @@ function buildMenu(windowManager: WindowManager): void {
     label: 'File',
     submenu: [
       {
-        label: 'Open Lumo',
+        label: 'Open Lumomamto',
         accelerator: 'CmdOrCtrl+O',
         click: () => windowManager.showMain(),
       },

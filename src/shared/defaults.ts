@@ -60,7 +60,7 @@ export const DEFAULT_COMPILE_PROCESSES = [
   'tsc',
   'vite build',
   'webpack',
-  'lumo-hold',
+  'lumomamto-hold',
 ];
 
 export const DEFAULT_SETTINGS: Settings = {

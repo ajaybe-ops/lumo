@@ -7,7 +7,7 @@ import type {
   SettingsSection,
   TimerMode,
 } from '@shared/types';
-import type { LumoController } from './controller';
+import type { LumomamtoController } from './controller';
 import type { WindowManager } from './windows';
 import { commandExists } from './util/exec';
 import { logger } from './logger';
@@ -39,7 +39,7 @@ type Handler = (
  * untrusted) and errors are logged then re-thrown as friendly messages.
  */
 export function registerIpcHandlers(
-  controller: LumoController,
+  controller: LumomamtoController,
   windows: WindowManager,
 ): void {
   handle(IPC.statusGet, () => controller.status);
@@ -95,7 +95,7 @@ function handle(channel: string, handler: Handler): void {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       logger.error('ipc', `${channel} failed: ${message}`);
-      throw new Error(`Lumo could not complete that action: ${message}`);
+      throw new Error(`Lumomamto could not complete that action: ${message}`);
     }
   });
 }
@@ -119,11 +119,11 @@ async function platformInfo(): Promise<PlatformInfo> {
   };
 }
 
-function diagnostics(controller: LumoController): string {
+function diagnostics(controller: LumomamtoController): string {
   const status = controller.status;
   const settings = controller.getSettings();
   return [
-    `Lumo ${app.getVersion()} diagnostics`,
+    `Lumomamto ${app.getVersion()} diagnostics`,
     `Generated: ${new Date().toISOString()}`,
     `Platform: ${process.platform} ${process.arch}`,
     `Electron: ${process.versions.electron ?? 'unknown'} / Node: ${process.versions.node}`,

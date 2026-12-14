@@ -6,7 +6,7 @@ import { logger } from './logger';
 
 interface TeamPacket {
   v: 1;
-  type: 'lumo-presence';
+  type: 'lumomamto-presence';
   id: string;
   name: string | null;
   active: boolean;
@@ -20,7 +20,7 @@ interface TeamPacket {
  * A single UDP socket broadcasts small presence packets to 255.255.255.255.
  * There is no server, no internet, no persistence of peers. Every failure
  * (no NIC, port in use, firewall) is contained: Team Awake simply reports an
- * error state and the rest of Lumo keeps working.
+ * error state and the rest of Lumomamto keeps working.
  *
  * Privacy: broadcasts only happen while the screen is pinned awake, and a
  * display name is included only when the user explicitly enables sharing.
@@ -155,7 +155,7 @@ export class TeamManager {
     this.lastSentActive = active;
     const packet: TeamPacket = {
       v: 1,
-      type: 'lumo-presence',
+      type: 'lumomamto-presence',
       id: this.selfId,
       name:
         this.settings.shareName && this.settings.displayName.trim().length > 0
@@ -238,7 +238,7 @@ function isTeamPacket(value: unknown): value is TeamPacket {
   const record = value as Record<string, unknown>;
   return (
     record.v === 1 &&
-    record.type === 'lumo-presence' &&
+    record.type === 'lumomamto-presence' &&
     typeof record.id === 'string' &&
     record.id.length > 0 &&
     record.id.length <= 64 &&

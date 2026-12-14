@@ -1,6 +1,6 @@
 # Platform notes
 
-Lumo uses the smallest OS surface that reliably prevents display sleep, then
+Lumomamto uses the smallest OS surface that reliably prevents display sleep, then
 adds features only where a safe public API exists. This file records exactly
 what each platform does, what it cannot do, and how to verify it.
 
@@ -8,7 +8,7 @@ what each platform does, what it cannot do, and how to verify it.
 
 ### Power lock
 
-`/usr/bin/caffeinate -d -i -w <lumo-pid>`
+`/usr/bin/caffeinate -d -i -w <lumomamto-pid>`
 
 | Flag | Meaning |
 | --- | --- |
@@ -16,7 +16,7 @@ what each platform does, what it cannot do, and how to verify it.
 | `-i` | Prevent the system from idle-sleeping |
 | `-w <pid>` | Exit when the given PID disappears |
 
-`-w` is the crash-safety net. If Lumo is killed with `SIGKILL`, caffeinate sees
+`-w` is the crash-safety net. If Lumomamto is killed with `SIGKILL`, caffeinate sees
 the parent disappear and exits, so the Mac cannot be left permanently awake by a
 zombie helper.
 
@@ -36,20 +36,20 @@ defaults -currentHost write com.apple.screensaver idleTime -int 0
 ```
 
 The previous value is restored when Presentation Mode ends. If the read fails,
-Lumo restores the common default of 600 seconds. If macOS denies the write, the
+Lumomamto restores the common default of 600 seconds. If macOS denies the write, the
 UI reports a limitation instead of silently pretending.
 
 ### Do Not Disturb
 
-macOS has no scriptable Focus API. Lumo uses two Shortcuts:
+macOS has no scriptable Focus API. Lumomamto uses two Shortcuts:
 
-1. Open **Shortcuts** → create **Lumo Presentation On** with a *Set Focus* action
+1. Open **Shortcuts** → create **Lumomamto Presentation On** with a *Set Focus* action
    that turns on Do Not Disturb (or a custom Focus).
-2. Create **Lumo Presentation Off** with a *Set Focus* action that turns it off.
-3. Enable “Do Not Disturb” in Lumo → Presentation Mode.
+2. Create **Lumomamto Presentation Off** with a *Set Focus* action that turns it off.
+3. Enable “Do Not Disturb” in Lumomamto → Presentation Mode.
 
-Lumo runs `shortcuts run "Lumo Presentation On"` on start and the matching
-`…Off` on stop. If the shortcuts do not exist, Lumo reports it once and keeps
+Lumomamto runs `shortcuts run "Lumomamto Presentation On"` on start and the matching
+`…Off` on stop. If the shortcuts do not exist, Lumomamto reports it once and keeps
 working; it never edits Focus databases directly.
 
 ### Launch at login
@@ -76,15 +76,15 @@ SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
 ```
 
 `SetThreadExecutionState` is per-thread: the flag disappears when the calling
-thread exits. A one-shot call from Lumo would therefore do nothing. Lumo keeps a
+thread exits. A one-shot call from Lumomamto would therefore do nothing. Lumomamto keeps a
 long-lived, windowless PowerShell process that asserts the flag every 5 seconds
-and polls Lumo’s PID; if Lumo dies, the script exits and Windows clears the
+and polls Lumomamto’s PID; if Lumomamto dies, the script exits and Windows clears the
 request automatically.
 
 The PowerShell script is passed as base64 (`-EncodedCommand`), is not written to
-disk, and does not execute user input. Lumo only treats the native lock as
+disk, and does not execute user input. Lumomamto only treats the native lock as
 engaged after the helper confirms the request on stdout; if `Add-Type` is blocked
-or the process exits during startup, Lumo immediately falls back instead of
+or the process exits during startup, Lumomamto immediately falls back instead of
 reporting a lock it does not hold.
 
 Verify while engaged:
@@ -95,10 +95,10 @@ powercfg /requests
 
 You should see a `SYSTEM` / `DISPLAY` request owned by PowerShell. Some
 third-party “power plan” tools also show requests; the important thing is that
-the request disappears when Lumo releases.
+the request disappears when Lumomamto releases.
 
 **Locked-down environments:** if AppLocker or PowerShell execution policy blocks
-`Add-Type`, Lumo detects the early exit, falls back to Electron’s
+`Add-Type`, Lumomamto detects the early exit, falls back to Electron’s
 `powerSaveBlocker`, and reports a degraded mode. The same happens on Windows
 Server Core without PowerShell.
 
@@ -106,11 +106,11 @@ Server Core without PowerShell.
 
 Calls `SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, …)` through PowerShell to
 turn the screensaver off, then back on at the end. This is the documented Win32
-API; Lumo does not modify the registry.
+API; Lumomamto does not modify the registry.
 
 ### Do Not Disturb
 
-Windows has **no public API** for Focus Assist / Do Not Disturb. Lumo tells you
+Windows has **no public API** for Focus Assist / Do Not Disturb. Lumomamto tells you
 so in Settings rather than changing notification state behind your back. Use the
 Action Center toggle manually if you need silence during a demo.
 
@@ -124,7 +124,7 @@ directory.
 
 ## Linux
 
-Lumo targets modern desktops on both X11 and Wayland. There is no single
+Lumomamto targets modern desktops on both X11 and Wayland. There is no single
 portable “keep awake” API, so the backend tries options in order.
 
 ### Power lock
@@ -134,14 +134,14 @@ portable “keep awake” API, so the backend tries options in order.
    ```bash
    systemd-inhibit \
      --what=idle:sleep \
-     --who=Lumo \
+     --who=Lumomamto \
      --why="Smart keep-awake" \
      --mode=block \
-     sh -c 'while kill -0 <lumo-pid> 2>/dev/null; do sleep 5; done'
+     sh -c 'while kill -0 <lumomamto-pid> 2>/dev/null; do sleep 5; done'
    ```
 
    The inhibitor lock is held for the lifetime of the `sh` watcher. Because the
-   watcher polls Lumo’s PID, the lock disappears even after a hard crash.
+   watcher polls Lumomamto’s PID, the lock disappears even after a hard crash.
 
 2. **X11 fallback**:
 
@@ -150,24 +150,24 @@ portable “keep awake” API, so the backend tries options in order.
    ```
 
    This disables blanking and DPMS. It **replaces your current X11 settings**;
-   on release Lumo restores the common default (`xset s on +dpms`). If you rely
+   on release Lumomamto restores the common default (`xset s on +dpms`). If you rely
    on custom `xset` values, prefer a logind-equipped desktop or restore them
    manually.
 
 Verify while engaged:
 
 ```bash
-systemd-inhibit --list | grep -i lumo
+systemd-inhibit --list | grep -i lumomamto
 ```
 
 Notes:
 
-- `--what=idle:sleep` covers idle and suspend. Lumo deliberately does not block
+- `--what=idle:sleep` covers idle and suspend. Lumomamto deliberately does not block
   `handle-lid-switch`: closing the lid should still suspend.
 - Wayland compositors vary; most honor logind inhibitors. If your compositor
   does not, the UI shows the lock as degraded (Electron `powerSaveBlocker`).
 - On machines without logind (some minimal window managers, containers), the
-  `xset` fallback needs `DISPLAY` to be set. Without either, Lumo reports that
+  `xset` fallback needs `DISPLAY` to be set. Without either, Lumomamto reports that
   no usable power API exists.
 
 ### Screensaver
@@ -184,7 +184,7 @@ gsettings set org.gnome.desktop.notifications show-banners false
 gsettings set org.gnome.desktop.notifications show-banners true   # on stop
 ```
 
-KDE, XFCE and others do not share this key. Lumo reports the limitation instead
+KDE, XFCE and others do not share this key. Lumomamto reports the limitation instead
 of guessing. Nothing is changed if `gsettings` fails.
 
 ### Launch at login
@@ -192,7 +192,7 @@ of guessing. Nothing is changed if `gsettings` fails.
 Writes a standard XDG autostart entry:
 
 ```
-~/.config/autostart/lumo.desktop
+~/.config/autostart/lumomamto.desktop
 ```
 
 It is removed when the setting is turned off. Unlike macOS/Windows, this also
@@ -218,7 +218,7 @@ Signals are OR’ed:
 | Linux | `/proc` file descriptors for `/dev/snd` / `/dev/video*`; PipeWire may hide some clients |
 
 Probes are best effort. If one is unavailable, the detector falls back to
-process matching and shows a note in Settings. Lumo never records audio or
+process matching and shows a note in Settings. Lumomamto never records audio or
 video and never asks for microphone permission itself. Browsers that release the
 device between calls can cause a 1–2 poll delay (≈5–10 s) before release,
 because samples are debounced.
@@ -244,26 +244,26 @@ boundaries, so `make` does not match `makefile-helper`. Multi-word entries
 
 Docker and Podman need special handling: the desktop daemon
 (`com.docker.backend`, `Docker Desktop`) runs all day and must not count as a
-build. Lumo only matches long-running subcommands:
+build. Lumomamto only matches long-running subcommands:
 `run build compose pull push exec cp save load import export commit create start
 logs up`.
 
 Detected tools include npm/npx/pnpm/yarn, cargo/rustc, make/cmake/ninja,
 gradle/mvn, docker/podman, ffmpeg/yt-dlp, rsync/scp, pip/poetry, go build/test,
-tsc, Vite/webpack and `lumo-hold`.
+tsc, Vite/webpack and `lumomamto-hold`.
 
 **Optional wrapper for arbitrary jobs.** If you have a long job whose process
 name is not in the list, add it in Settings. If you would rather not expose a
-generic name, use a tiny wrapper named `lumo-hold` (already in the default
+generic name, use a tiny wrapper named `lumomamto-hold` (already in the default
 allow-list) and launch jobs through it:
 
 ```js
 #!/usr/bin/env node
-// lumo-hold — keeps Lumo awake for any command.
+// lumomamto-hold — keeps Lumomamto awake for any command.
 const { spawn } = require('node:child_process');
 const [command, ...args] = process.argv.slice(2);
 if (!command) {
-  console.error('usage: lumo-hold <command> [args...]');
+  console.error('usage: lumomamto-hold <command> [args...]');
   process.exit(2);
 }
 const child = spawn(command, args, { stdio: 'inherit', shell: process.platform === 'win32' });
@@ -273,7 +273,7 @@ child.on('exit', (code, signal) => {
 });
 ```
 
-Make it executable and put it on `PATH` (`chmod +x lumo-hold`). Lumo sees the
+Make it executable and put it on `PATH` (`chmod +x lumomamto-hold`). Lumomamto sees the
 wrapper process for as long as the job runs. This is a convenience, not a
 requirement.
 
@@ -301,7 +301,7 @@ Reads the battery with native tools:
 
 AC power always wins: no forced release while charging, even below the
 threshold. A warning toast appears a few percent above the threshold. When the
-guard releases the lock, Lumo remembers that something was active; plugging back
+guard releases the lock, Lumomamto remembers that something was active; plugging back
 in lets the normal decision resume without re-toggling anything.
 
 Desktops without a battery report `unavailable`; the guard never blocks
@@ -330,7 +330,7 @@ not an internal timer. Default threshold: 5 minutes (configurable 1–120).
 - Peers expire after 20 seconds without a packet.
 - No persistence, no server, no internet, no peer history.
 - Networks that block broadcast, or machines with no NIC, report an error state;
-  nothing else in Lumo is affected.
+  nothing else in Lumomamto is affected.
 
 ---
 
@@ -338,14 +338,14 @@ not an internal timer. Default threshold: 5 minutes (configurable 1–120).
 
 Quick manual checks:
 
-1. Turn Lumo on.
+1. Turn Lumomamto on.
 2. Confirm the OS reports a power request (commands above).
 3. Quit from the tray.
 4. Re-run the OS check — the request must be gone.
 
 Repeat with `kill -9 <pid>` (macOS/Linux) or Task Manager “End task” (Windows).
 The backend watchdog should clear the request within a few seconds even though
-Lumo had no chance to clean up.
+Lumomamto had no chance to clean up.
 
 ## Known limitations
 

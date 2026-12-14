@@ -9,7 +9,7 @@ const MAX_LOG_BYTES = 1_000_000;
 /**
  * Tiny dependency-free file logger.
  *
- * Lumo is fully offline and has no telemetry; the log file is the only record
+ * Lumomamto is fully offline and has no telemetry; the log file is the only record
  * of detector degradation and errors, and it never leaves the machine.
  */
 class Logger {
@@ -17,7 +17,7 @@ class Logger {
   private ready = false;
 
   constructor() {
-    this.filePath = join(app.getPath('userData'), 'lumo.log');
+    this.filePath = join(app.getPath('userData'), 'lumomamto.log');
   }
 
   get path(): string {
@@ -34,7 +34,7 @@ class Logger {
       this.ready = true;
     } catch (error) {
       // Logging must never take the app down.
-      console.error('[lumo] could not initialise log file', error);
+      console.error('[lumomamto] could not initialise log file', error);
     }
   }
 

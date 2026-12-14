@@ -30,7 +30,7 @@ export class WindowManager {
       minWidth: 380,
       minHeight: 560,
       show: false,
-      title: 'Lumo',
+      title: 'Lumomamto',
       backgroundColor: '#0c1015',
       autoHideMenuBar: true,
       maximizable: false,
@@ -83,7 +83,7 @@ export class WindowManager {
       this.settingsWindow.show();
       this.settingsWindow.focus();
       if (section) {
-        this.settingsWindow.webContents.send('lumo:evt:navigate', section);
+        this.settingsWindow.webContents.send('lumomamto:evt:navigate', section);
       }
       return;
     }
@@ -94,7 +94,7 @@ export class WindowManager {
       minWidth: 720,
       minHeight: 560,
       show: false,
-      title: 'Lumo Settings',
+      title: 'Lumomamto Settings',
       backgroundColor: '#0c1015',
       autoHideMenuBar: true,
       titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
@@ -114,7 +114,7 @@ export class WindowManager {
 
     win.once('ready-to-show', () => {
       win.show();
-      if (section) win.webContents.send('lumo:evt:navigate', section);
+      if (section) win.webContents.send('lumomamto:evt:navigate', section);
     });
     win.on('closed', () => {
       this.settingsWindow = null;
@@ -168,7 +168,7 @@ export class WindowManager {
 
   private harden(win: BrowserWindow): void {
     win.webContents.setWindowOpenHandler(({ url }) => {
-      // Lumo makes no network calls; only open real external links in the OS.
+      // Lumomamto makes no network calls; only open real external links in the OS.
       if (url.startsWith('https://')) void shell.openExternal(url);
       return { action: 'deny' };
     });

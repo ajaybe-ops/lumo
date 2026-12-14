@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { DeepPartial, LumoStatus, Settings, Toast } from '@shared/types';
+import type { DeepPartial, LumomamtoStatus, Settings, Toast } from '@shared/types';
 import { api } from './api';
 import { errorMessage } from './cn';
 
-export interface LumoState {
-  status: LumoStatus | null;
+export interface LumomamtoState {
+  status: LumomamtoStatus | null;
   settings: Settings | null;
   error: string | null;
   loading: boolean;
@@ -12,8 +12,8 @@ export interface LumoState {
   clearError: () => void;
 }
 
-export function useLumo(): LumoState {
-  const [status, setStatus] = useState<LumoStatus | null>(null);
+export function useLumomamto(): LumomamtoState {
+  const [status, setStatus] = useState<LumomamtoStatus | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,7 +66,7 @@ export function useLumo(): LumoState {
 }
 
 /** Local 1s countdown so the UI stays smooth even between IPC ticks. */
-export function useCountdown(status: LumoStatus | null): number | null {
+export function useCountdown(status: LumomamtoStatus | null): number | null {
   const [now, setNow] = useState(() => Date.now());
   const expiresAt = status?.manual.expiresAt ?? null;
   const enabled = status?.manual.enabled ?? false;

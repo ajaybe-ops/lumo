@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { DetectorId, LumoStatus } from '@shared/types';
+import type { DetectorId, LumomamtoStatus } from '@shared/types';
 import { formatLongDuration } from '@shared/format';
 import { cn } from '../lib/cn';
 import { Icon, type IconName } from './Icon';
@@ -15,7 +15,7 @@ const icons: Record<DetectorId, IconName> = {
   team: 'users',
 };
 
-export function WhyPanel({ status }: { status: LumoStatus }): JSX.Element {
+export function WhyPanel({ status }: { status: LumomamtoStatus }): JSX.Element {
   const [open, setOpen] = useState(true);
   const { decision } = status;
   const reasons = decision.reasons;
@@ -84,7 +84,7 @@ export function WhyPanel({ status }: { status: LumoStatus }): JSX.Element {
             </ul>
           ) : (
             <p className="text-xs leading-relaxed text-muted">
-              Nothing is holding the screen awake. Lumo is watching quietly.
+              Nothing is holding the screen awake. Lumomamto is watching quietly.
             </p>
           )}
 
@@ -156,7 +156,7 @@ export function WhyPanel({ status }: { status: LumoStatus }): JSX.Element {
               <ul className="mt-1 space-y-0.5">
                 {status.team.peers.map((peer) => (
                   <li key={peer.id} className="text-[11px] text-muted">
-                    {peer.name ?? `Lumo (${peer.id.slice(0, 4)})`}
+                    {peer.name ?? `Lumomamto (${peer.id.slice(0, 4)})`}
                     {peer.reason ? ` — ${peer.reason}` : ''}
                   </li>
                 ))}

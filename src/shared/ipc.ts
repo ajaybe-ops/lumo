@@ -1,32 +1,32 @@
 /**
- * Typed IPC channel names. Every channel is also listed in the LumoApi
+ * Typed IPC channel names. Every channel is also listed in the LumomamtoApi
  * contract (shared/types.ts) so the preload bridge and renderer stay in sync.
  */
 export const IPC = {
-  statusGet: 'lumo:status:get',
-  settingsGet: 'lumo:settings:get',
-  settingsUpdate: 'lumo:settings:update',
-  settingsReset: 'lumo:settings:reset',
+  statusGet: 'lumomamto:status:get',
+  settingsGet: 'lumomamto:settings:get',
+  settingsUpdate: 'lumomamto:settings:update',
+  settingsReset: 'lumomamto:settings:reset',
 
-  manualSet: 'lumo:manual:set',
-  timerSet: 'lumo:timer:set',
-  toggle: 'lumo:toggle',
-  presentationStart: 'lumo:presentation:start',
-  presentationStop: 'lumo:presentation:stop',
+  manualSet: 'lumomamto:manual:set',
+  timerSet: 'lumomamto:timer:set',
+  toggle: 'lumomamto:toggle',
+  presentationStart: 'lumomamto:presentation:start',
+  presentationStop: 'lumomamto:presentation:stop',
 
-  openSettings: 'lumo:window:settings:open',
-  closeSettings: 'lumo:window:settings:close',
-  openMain: 'lumo:window:main:open',
-  quit: 'lumo:app:quit',
+  openSettings: 'lumomamto:window:settings:open',
+  closeSettings: 'lumomamto:window:settings:close',
+  openMain: 'lumomamto:window:main:open',
+  quit: 'lumomamto:app:quit',
 
-  platformInfo: 'lumo:app:platform-info',
-  revealLogs: 'lumo:app:logs',
-  copyDiagnostics: 'lumo:app:diagnostics',
+  platformInfo: 'lumomamto:app:platform-info',
+  revealLogs: 'lumomamto:app:logs',
+  copyDiagnostics: 'lumomamto:app:diagnostics',
 
-  eventsStatus: 'lumo:evt:status',
-  eventsSettings: 'lumo:evt:settings',
-  eventsToast: 'lumo:evt:toast',
-  eventsNavigate: 'lumo:evt:navigate',
+  eventsStatus: 'lumomamto:evt:status',
+  eventsSettings: 'lumomamto:evt:settings',
+  eventsToast: 'lumomamto:evt:toast',
+  eventsNavigate: 'lumomamto:evt:navigate',
 } as const;
 
 export type IpcChannel = (typeof IPC)[keyof typeof IPC];
