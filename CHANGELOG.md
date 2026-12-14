@@ -24,7 +24,7 @@ a proper landing page.
 ### Added
 
 - A landing site in `site/` with the product tour, live download detection and
-  the privacy story, deployable as a static site.
+  the privacy story, live at [lumomamto.vercel.app](https://lumomamto.vercel.app).
 
 ## [1.0.0] — 2026-12-12
 
