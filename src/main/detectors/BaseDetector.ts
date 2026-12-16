@@ -152,12 +152,13 @@ export abstract class BaseDetector {
       const message = error instanceof Error ? error.message : String(error);
       this.log(`${this.id} detector error`, error);
       this.filter.push(false);
+      const firstLine = message.split('\n')[0] ?? message;
       this.apply({
         active: false,
         available: false,
         reason: null,
         detail: null,
-        note: `Probe failed: ${message}`,
+        note: `Probe failed: ${firstLine.slice(0, 140)}`,
       });
     } finally {
       this.inFlight = false;

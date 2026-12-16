@@ -271,7 +271,7 @@ export function Note({
   return (
     <div
       className={cn(
-        'my-3 flex gap-2 rounded-xl border p-3 text-[11px] leading-relaxed',
+        'my-3 flex min-w-0 gap-2 rounded-xl border p-3 text-[11px] leading-relaxed',
         tone === 'info'
           ? 'border-line/70 bg-elevated/40 text-muted'
           : 'border-warn/30 bg-warn/10 text-warn',
@@ -281,7 +281,7 @@ export function Note({
         name={tone === 'info' ? 'info' : 'alert'}
         className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', tone === 'info' ? 'text-muted' : 'text-warn')}
       />
-      <div>{children}</div>
+      <div className="min-w-0 break-words [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
 }

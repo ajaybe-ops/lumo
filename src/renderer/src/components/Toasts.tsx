@@ -2,18 +2,14 @@ import type { Toast } from '@shared/types';
 import { cn } from '../lib/cn';
 import { Icon, type IconName } from './Icon';
 
-const kindStyles: Record<Toast['kind'], { wrap: string; icon: IconName }> = {
-  info: { wrap: 'border-line bg-surface', icon: 'info' },
-  success: { wrap: 'border-good/40 bg-surface', icon: 'check' },
-  warning: { wrap: 'border-warn/40 bg-surface', icon: 'alert' },
-  error: { wrap: 'border-bad/40 bg-surface', icon: 'alert' },
-};
-
-const kindIconColor: Record<Toast['kind'], string> = {
-  info: 'text-muted',
-  success: 'text-good',
-  warning: 'text-warn',
-  error: 'text-bad',
+const kindMeta: Record<
+  Toast['kind'],
+  { icon: IconName; ring: string; color: string }
+> = {
+  info: { icon: 'info', ring: 'border-line/80', color: 'var(--state-info)' },
+  success: { icon: 'check', ring: 'border-good/35', color: 'var(--state-awake)' },
+  warning: { icon: 'alert', ring: 'border-warn/35', color: 'var(--state-warning)' },
+  error: { icon: 'alert', ring: 'border-bad/40', color: 'var(--state-danger)' },
 };
 
 export function Toasts({
@@ -25,40 +21,54 @@ export function Toasts({
 }): JSX.Element {
   return (
     <div
-      className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[320px] flex-col gap-2"
+      className="pointer-events-none fixed inset-x-3 bottom-3 z-50 flex flex-col items-center gap-2"
       role="status"
       aria-live="polite"
+      aria-atomic="false"
     >
-      {toasts.map((toast) => (
-        <div
-          key={toast.id}
-          className={cn(
-            'pointer-events-auto animate-fade-up rounded-xl border p-3 shadow-card',
-            kindStyles[toast.kind].wrap,
-          )}
-        >
-          <div className="flex items-start gap-2.5">
-            <Icon
-              name={kindStyles[toast.kind].icon}
-              className={cn('mt-0.5 h-4 w-4 shrink-0', kindIconColor[toast.kind])}
+      {toasts.map((toast) => {
+        const meta = kindMeta[toast.kind];
+        return (
+          <div
+            key={toast.id}
+            className={cn(
+              'pointer-events-auto w-full max-w-[400px] animate-toast-in overflow-hidden rounded-xl border bg-elevated/95 shadow-elevated backdrop-blur-md',
+              meta.ring,
+            )}
+          >
+            <div
+              className="h-[2px] w-full"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${meta.color}, transparent)`,
+              }}
+              aria-hidden="true"
             />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium leading-5 text-ink">{toast.title}</p>
-              {toast.message ? (
-                <p className="mt-0.5 text-xs leading-relaxed text-muted">{toast.message}</p>
-              ) : null}
+            <div className="flex items-start gap-2.5 px-3 py-2.5">
+              <span
+                className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md"
+                style={{ color: meta.color, background: `color-mix(in oklch, ${meta.color} 16%, transparent)` }}
+                aria-hidden="true"
+              >
+                <Icon name={meta.icon} className="h-3 w-3" strokeWidth={2.2} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] font-medium leading-4 text-ink">{toast.title}</p>
+                {toast.message ? (
+                  <p className="mt-0.5 text-[11px] leading-4 text-muted">{toast.message}</p>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => dismiss(toast.id)}
+                aria-label="Dismiss notification"
+                className="-m-1 grid h-6 w-6 shrink-0 place-items-center rounded-md text-faint transition hover:bg-inset hover:text-ink"
+              >
+                <Icon name="x" className="h-3 w-3" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => dismiss(toast.id)}
-              aria-label="Dismiss notification"
-              className="-mr-1 -mt-1 rounded-lg p-1.5 text-muted transition hover:bg-elevated hover:text-ink"
-            >
-              <Icon name="x" className="h-3.5 w-3.5" />
-            </button>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

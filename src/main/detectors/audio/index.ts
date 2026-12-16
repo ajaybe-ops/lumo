@@ -139,9 +139,10 @@ $cam = ActiveApps 'webcam'
       note: null,
     };
   } catch (error) {
+    logger.warn('audio', 'windows audio probe failed', error);
     return {
       ...UNAVAILABLE,
-      note: `Windows audio probe failed: ${error instanceof Error ? error.message : String(error)}`,
+      note: 'Windows audio signals are unavailable - falling back to process detection.',
     };
   }
 }

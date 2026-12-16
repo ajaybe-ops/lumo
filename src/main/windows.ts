@@ -23,20 +23,21 @@ export class WindowManager {
 
     const saved = readWindowBounds();
     const win = new BrowserWindow({
-      width: Math.max(saved.width, 380),
-      height: Math.max(saved.height, 560),
+      width: Math.min(Math.max(saved.width, 380), 520),
+      height: Math.min(Math.max(saved.height, 480), 760),
       x: saved.x,
       y: saved.y,
       minWidth: 380,
-      minHeight: 560,
+      minHeight: 480,
       show: false,
       title: 'Lumomamto',
-      backgroundColor: '#0c1015',
+      backgroundColor: '#0a0c11',
       autoHideMenuBar: true,
       maximizable: false,
       fullscreenable: false,
+      frame: process.platform === 'darwin',
       titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
-      trafficLightPosition: process.platform === 'darwin' ? { x: 16, y: 18 } : undefined,
+      trafficLightPosition: process.platform === 'darwin' ? { x: 14, y: 12 } : undefined,
       icon: resourcePath('icon.png'),
       webPreferences: {
         preload: join(__dirname, '../preload/index.js'),
@@ -89,16 +90,17 @@ export class WindowManager {
     }
 
     const win = new BrowserWindow({
-      width: 900,
-      height: 780,
-      minWidth: 720,
-      minHeight: 560,
+      width: 720,
+      height: 640,
+      minWidth: 620,
+      minHeight: 520,
       show: false,
       title: 'Lumomamto Settings',
-      backgroundColor: '#0c1015',
+      backgroundColor: '#0a0c11',
       autoHideMenuBar: true,
+      frame: process.platform === 'darwin',
       titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
-      trafficLightPosition: process.platform === 'darwin' ? { x: 16, y: 18 } : undefined,
+      trafficLightPosition: process.platform === 'darwin' ? { x: 14, y: 12 } : undefined,
       icon: resourcePath('icon.png'),
       webPreferences: {
         preload: join(__dirname, '../preload/index.js'),

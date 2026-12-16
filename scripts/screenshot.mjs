@@ -141,9 +141,17 @@ async function hideScrollbars(client) {
     client,
     `(() => {
       const style = document.createElement('style');
-      style.textContent = '::-webkit-scrollbar{display:none!important}';
+      style.textContent = '::-webkit-scrollbar{display:none!important} :focus-visible{outline:none!important}';
       document.head.appendChild(style);
     })()`,
+  );
+}
+
+/** Drop focus rings so the captured window looks idle rather than just-clicked. */
+async function blurActive(client) {
+  await evaluate(
+    client,
+    'document.activeElement instanceof HTMLElement && document.activeElement.blur()',
   );
 }
 
@@ -179,7 +187,7 @@ async function main() {
           expiresAt: now + 29 * 60 * 1000,
           startedAt: now,
         },
-        window: { width: 460, height: 780 },
+        window: { width: 420, height: 560 },
       },
       null,
       2,
@@ -197,15 +205,8 @@ async function main() {
     const main = await waitForTarget((target) => target.title === 'Lumomamto');
     const client = await connect(main.webSocketDebuggerUrl);
     await client.send('Page.enable');
-    await waitForUi(client, 'Why am I awake?');
+    await waitForUi(client, 'WHY YOU ARE AWAKE');
     await hideScrollbars(client);
-    await delay(500);
-
-    // Collapse the Why panel so the hero shot is a tidy summary card.
-    await evaluate(
-      client,
-      "document.querySelector('[aria-controls=\"why-panel-content\"]')?.click()",
-    );
     await delay(500);
 
     // The page is taller than the window; grow the viewport to the content so
@@ -221,6 +222,7 @@ async function main() {
       mobile: false,
     });
     await delay(400);
+    await blurActive(client);
     const fitted = JSON.parse(
       await evaluate(client, 'JSON.stringify({ w: window.innerWidth, h: window.innerHeight })'),
     );
@@ -231,10 +233,11 @@ async function main() {
       height: fitted.h,
     });
     await client.send('Emulation.clearDeviceMetricsOverride');
+    await blurActive(client);
 
-    // 2. The settings window, General section. The pane scrolls inside a
-    //     fixed-height layout, so grow the viewport until the content fits and
-    //     the capture shows every card instead of a scrollbar and a hard cut.
+    // 2. The settings window, General section. The content pane scrolls inside a
+    //     fixed-height shell, so grow the viewport by exactly the pane's own
+    //     overflow and capture once — no guesswork, no empty tail.
     await evaluate(client, "document.querySelector('[aria-label=\"Open settings\"]')?.click()");
     const settings = await waitForTarget((target) => target.title === 'Lumomamto Settings');
     const settingsClient = await connect(settings.webSocketDebuggerUrl);
@@ -248,28 +251,23 @@ async function main() {
         'JSON.stringify({ w: window.innerWidth, h: window.innerHeight })',
       ),
     );
-    let settingsHeight = settingsViewport.h;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const overflow = await evaluate(
-        settingsClient,
-        `(() => {
-          let deepest = 0;
-          for (const el of document.querySelectorAll('*')) {
-            deepest = Math.max(deepest, el.scrollHeight - el.clientHeight);
-          }
-          return deepest;
-        })()`,
-      );
-      if (overflow < 4) break;
-      settingsHeight += overflow;
-      await settingsClient.send('Emulation.setDeviceMetricsOverride', {
-        width: settingsViewport.w,
-        height: settingsHeight,
-        deviceScaleFactor: 1,
-        mobile: false,
-      });
-      await delay(400);
-    }
+    const needed = await evaluate(
+      settingsClient,
+      `(() => {
+        const scroller = document.querySelector('main .scrollbar-thin');
+        if (!scroller) return window.innerHeight;
+        return Math.ceil(window.innerHeight + scroller.scrollHeight - scroller.clientHeight);
+      })()`,
+    );
+    const settingsHeight = Math.max(settingsViewport.h, needed);
+    await settingsClient.send('Emulation.setDeviceMetricsOverride', {
+      width: settingsViewport.w,
+      height: settingsHeight,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await delay(500);
+    await blurActive(settingsClient);
     await captureClip(settingsClient, 'screenshot-settings.png', {
       x: 0,
       y: 0,

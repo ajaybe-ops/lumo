@@ -25,7 +25,13 @@ export type IconName =
   | 'folder'
   | 'info'
   | 'sparkles'
-  | 'lock';
+  | 'lock'
+  | 'search'
+  | 'command'
+  | 'keyboard'
+  | 'minus'
+  | 'chevronRight'
+  | 'arrowUpRight';
 
 const paths: Record<IconName, ReactNode> = {
   power: (
@@ -146,6 +152,24 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
     </>
   ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.2-3.2" />
+    </>
+  ),
+  command: (
+    <path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3Z" />
+  ),
+  keyboard: (
+    <>
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+    </>
+  ),
+  minus: <path d="M5 12h14" />,
+  chevronRight: <path d="m9 6 6 6-6 6" />,
+  arrowUpRight: <path d="M7 17 17 7M8 7h9v9" />,
 };
 
 export function Icon({

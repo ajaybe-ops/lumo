@@ -11,3 +11,6 @@ build/icons/
 
 .vercel
 .env*
+
+# TypeScript incremental build info
+*.tsbuildinfo

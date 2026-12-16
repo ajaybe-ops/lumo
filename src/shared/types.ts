@@ -331,6 +331,8 @@ export interface LumomamtoApi {
   openSettings(section?: SettingsSection): Promise<void>;
   closeSettings(): Promise<void>;
   openMain(): Promise<void>;
+  minimizeWindow(): Promise<void>;
+  closeWindow(): Promise<void>;
   quit(): Promise<void>;
   getPlatformInfo(): Promise<PlatformInfo>;
   revealLogs(): Promise<void>;

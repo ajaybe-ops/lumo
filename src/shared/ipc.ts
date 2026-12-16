@@ -14,6 +14,8 @@ export const IPC = {
   presentationStart: 'lumomamto:presentation:start',
   presentationStop: 'lumomamto:presentation:stop',
 
+  windowMinimize: 'lumomamto:window:minimize',
+  windowClose: 'lumomamto:window:close',
   openSettings: 'lumomamto:window:settings:open',
   closeSettings: 'lumomamto:window:settings:close',
   openMain: 'lumomamto:window:main:open',

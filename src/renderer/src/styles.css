@@ -2,72 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --canvas: 210 25% 97%;
-  --surface: 0 0% 100%;
-  --elevated: 210 22% 94%;
-  --line: 215 18% 86%;
-  --ink: 220 28% 12%;
-  --muted: 216 12% 42%;
-  --accent: 164 66% 34%;
-  --accent-soft: 164 55% 93%;
-  --good: 152 62% 33%;
-  --warn: 32 92% 42%;
-  --bad: 0 68% 48%;
-  --shadow: 220 30% 20%;
-}
-
-[data-theme='dark'] {
-  --canvas: 220 24% 6.5%;
-  --surface: 220 20% 9.5%;
-  --elevated: 220 17% 13.5%;
-  --line: 220 13% 20%;
-  --ink: 210 22% 96%;
-  --muted: 215 14% 64%;
-  --accent: 158 64% 47%;
-  --accent-soft: 158 44% 15%;
-  --good: 152 62% 49%;
-  --warn: 36 92% 57%;
-  --bad: 0 72% 61%;
-  --shadow: 220 60% 2%;
-}
-
-.hc {
-  --line: 220 15% 66%;
-  --muted: 215 18% 34%;
-  --ink: 220 32% 6%;
-  --surface: 0 0% 100%;
-  --accent: 164 80% 26%;
-}
-
-[data-theme='dark'].hc {
-  --line: 210 20% 52%;
-  --muted: 210 20% 82%;
-  --ink: 0 0% 100%;
-  --surface: 220 24% 7%;
-  --accent: 158 80% 58%;
-}
+/* --------------------------------------------------------------------------
+   Shell
+   -------------------------------------------------------------------------- */
 
 html,
 body,
 #root {
-  min-height: 100%;
+  height: 100%;
 }
 
 body {
   @apply bg-canvas text-ink antialiased;
-  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-  overflow-y: overlay;
+  font-family: theme('fontFamily.sans');
+  overflow: hidden;
 }
 
-::selection {
-  background: hsl(var(--accent) / 0.28);
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  overflow: hidden;
 }
 
-:focus-visible {
-  outline: 2px solid hsl(var(--accent) / 0.85);
-  outline-offset: 2px;
-  border-radius: 6px;
+/* Two faint aurora clouds keep the near-black window from feeling flat. */
+.app-shell::before,
+.app-shell::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.app-shell::before {
+  top: -180px;
+  left: 50%;
+  width: 420px;
+  height: 340px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    closest-side,
+    oklch(var(--aurora-2) / 0.16),
+    transparent 72%
+  );
+}
+
+.app-shell::after {
+  bottom: -200px;
+  right: -120px;
+  width: 360px;
+  height: 320px;
+  background: radial-gradient(
+    closest-side,
+    oklch(var(--aurora-3) / 0.12),
+    transparent 70%
+  );
 }
 
 .titlebar-drag {
@@ -76,32 +67,512 @@ body {
 
 .titlebar-drag button,
 .titlebar-drag a,
-.titlebar-drag input {
+.titlebar-drag input,
+.titlebar-drag [role='button'] {
   -webkit-app-region: no-drag;
 }
 
+/* --------------------------------------------------------------------------
+   Aurora primitives
+   -------------------------------------------------------------------------- */
+
+.aurora-text {
+  background: var(--aurora-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.aurora-fill {
+  background: var(--aurora-gradient);
+  background-size: 180% 180%;
+  animation: aurora-pan 12s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-pan {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+.aurora-border {
+  position: relative;
+}
+
+.aurora-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--aurora-gradient);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Hero toggle
+   -------------------------------------------------------------------------- */
+
+.hero-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border-radius: 999px;
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-fast) var(--ease-out-expo),
+    filter var(--dur-fast) var(--ease-out-expo);
+}
+
+.hero-toggle:hover {
+  transform: scale(1.018);
+}
+
+.hero-toggle:active {
+  transform: scale(0.975);
+}
+
+.hero-toggle--awake {
+  animation: hero-activate var(--dur-slow) var(--ease-spring) both;
+}
+
+@keyframes hero-activate {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.hero-toggle__glow {
+  position: absolute;
+  inset: -46px;
+  z-index: -2;
+  border-radius: 999px;
+  background: conic-gradient(
+    from 0deg,
+    oklch(var(--aurora-1) / 0.5),
+    oklch(var(--aurora-2) / 0.36),
+    oklch(var(--aurora-3) / 0.46),
+    oklch(var(--aurora-1) / 0.5)
+  );
+  filter: blur(34px);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity var(--dur-slow) var(--ease-out-expo),
+    transform var(--dur-slow) var(--ease-out-expo);
+}
+
+.hero-toggle--awake .hero-toggle__glow {
+  opacity: 0.75;
+  transform: scale(1);
+  animation: aurora-breathe 3.2s ease-in-out infinite;
+}
+
+.hero-toggle__body {
+  position: absolute;
+  inset: 8px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 1px solid oklch(var(--border-strong) / 0.6);
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      oklch(var(--bg-elevated) / 0.9),
+      oklch(var(--bg-surface) / 0.98)
+    );
+  box-shadow: var(--shadow-md);
+  transition:
+    border-color var(--dur-base) var(--ease-out-expo),
+    background var(--dur-slow) var(--ease-out-expo),
+    box-shadow var(--dur-base) var(--ease-out-expo);
+}
+
+.hero-toggle--awake .hero-toggle__body {
+  border-color: oklch(var(--aurora-1) / 0.35);
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      oklch(var(--aurora-2) / 0.42),
+      transparent 62%
+    ),
+    radial-gradient(
+      90% 80% at 104% 108%,
+      oklch(var(--aurora-3) / 0.92),
+      transparent 72%
+    ),
+    linear-gradient(
+      160deg,
+      oklch(var(--aurora-1) / 0.94),
+      oklch(var(--aurora-2) / 0.88) 58%,
+      oklch(var(--aurora-3) / 0.9)
+    );
+  box-shadow:
+    var(--shadow-glow-aurora),
+    inset 0 1px 0 oklch(1 0 0 / 0.28);
+}
+
+/* Rotating conic hairline drawn around the awake ring. */
+.hero-toggle__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 42deg,
+    oklch(var(--aurora-1)) 96deg,
+    oklch(var(--aurora-2)) 168deg,
+    oklch(var(--aurora-3)) 246deg,
+    transparent 318deg 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out-expo);
+}
+
+.hero-toggle--awake .hero-toggle__ring {
+  opacity: 0.95;
+  animation: aurora-spin 9s linear infinite;
+}
+
+.hero-toggle__label {
+  color: oklch(var(--text-secondary));
+  transition: color var(--dur-base) var(--ease-out-expo);
+}
+
+.hero-toggle--awake .hero-toggle__label {
+  color: oklch(var(--text-on-accent));
+}
+
+.hero-toggle__sub {
+  color: oklch(var(--text-tertiary));
+  transition: color var(--dur-base) var(--ease-out-expo);
+}
+
+.hero-toggle--awake .hero-toggle__sub {
+  color: oklch(var(--text-on-accent) / 0.9);
+}
+
+.hero-toggle__count {
+  color: oklch(var(--text-on-accent));
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.02em;
+}
+
+.hero-toggle__count--urgent {
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+
+/* Safety pause: the lock is holding the machine, not the user. */
+.hero-toggle--paused .hero-toggle__body {
+  border-color: oklch(var(--state-warning) / 0.45);
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      oklch(var(--state-warning) / 0.16),
+      transparent 64%
+    ),
+    oklch(var(--bg-surface));
+  box-shadow: 0 0 40px oklch(var(--state-warning) / 0.18), var(--shadow-md);
+}
+
+.hero-toggle--paused .hero-toggle__icon {
+  color: oklch(var(--state-warning));
+}
+
+/* Particles only exist while awake. */
+.hero-particle {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: var(--size, 4px);
+  height: var(--size, 4px);
+  margin-left: var(--x, 0px);
+  border-radius: 999px;
+  background: oklch(var(--particle, var(--aurora-1)) / 0.9);
+  box-shadow: 0 0 8px oklch(var(--particle, var(--aurora-1)) / 0.7);
+  opacity: 0;
+  pointer-events: none;
+  animation: aurora-drift var(--drift-dur, 7s) linear infinite;
+  animation-delay: var(--drift-delay, 0s);
+}
+
+.hero-toggle--awake .hero-particle {
+  animation-play-state: running;
+}
+
+/* Countdown progress hairline under the hero. */
+.hero-progress {
+  height: 2px;
+  border-radius: 999px;
+  background: oklch(var(--border-subtle) / 0.55);
+  overflow: hidden;
+}
+
+.hero-progress__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--aurora-gradient);
+  transition: width 1s linear;
+}
+
+[data-theme='light'] .app-shell::before {
+  opacity: 0.4;
+}
+
+[data-theme='light'] .app-shell::after {
+  opacity: 0.45;
+}
+
+/* Light mode keeps the aurora as a tint, not a fog. */
+[data-theme='light'] .hero-toggle--awake .hero-toggle__glow {
+  opacity: 0.34;
+  filter: blur(38px);
+}
+
+[data-theme='light'] .hero-toggle--awake .hero-toggle__body {
+  box-shadow:
+    0 18px 40px oklch(var(--aurora-2) / 0.28),
+    inset 0 1px 0 oklch(1 0 0 / 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   Command palette
+   -------------------------------------------------------------------------- */
+
+.palette-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 56px 16px 16px;
+  background: oklch(var(--scrim) / 0.62);
+  backdrop-filter: blur(10px) saturate(120%);
+  animation: fade-in var(--dur-fast) var(--ease-out-expo);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.palette {
+  position: relative;
+  width: min(560px, 100%);
+  align-self: flex-start;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid oklch(var(--border-strong) / 0.55);
+  background: oklch(var(--bg-elevated) / 0.96);
+  box-shadow: var(--shadow-lg), 0 0 80px oklch(var(--aurora-2) / 0.14);
+  animation: palette-in var(--dur-base) var(--ease-spring) both;
+}
+
+.palette::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(var(--aurora-1) / 0.9),
+    oklch(var(--aurora-2) / 0.9),
+    oklch(var(--aurora-3) / 0.9),
+    transparent
+  );
+}
+
+.palette__list {
+  max-height: min(332px, calc(100vh - 190px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 6px 10px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent 100%);
+}
+
+.palette__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  text-align: left;
+  color: oklch(var(--text-secondary));
+  transition:
+    background var(--dur-instant) linear,
+    color var(--dur-instant) linear;
+}
+
+.palette__row[data-active='true'] {
+  color: oklch(var(--text-primary));
+  background: oklch(var(--aurora-2) / 0.13);
+  box-shadow: inset 2px 0 0 oklch(var(--aurora-1));
+}
+
+.keycap {
+  display: inline-flex;
+  min-width: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid oklch(var(--border-subtle) / 0.9);
+  border-bottom-color: oklch(var(--border-strong) / 0.9);
+  background: oklch(var(--bg-inset) / 0.9);
+  color: oklch(var(--text-secondary));
+  font-family: theme('fontFamily.mono');
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   Reason chips
+   -------------------------------------------------------------------------- */
+
+.reason-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  border: 1px solid oklch(var(--border-subtle) / 0.65);
+  background: oklch(var(--bg-surface) / 0.72);
+  color: oklch(var(--text-primary));
+  transition:
+    border-color var(--dur-fast) var(--ease-out-expo),
+    background var(--dur-fast) var(--ease-out-expo),
+    transform var(--dur-fast) var(--ease-out-expo);
+}
+
+.reason-chip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: oklch(var(--reason-color, var(--aurora-1)));
+}
+
+.reason-chip:hover {
+  transform: translateY(-1px);
+  border-color: oklch(var(--reason-color, var(--aurora-1)) / 0.5);
+  background: oklch(var(--bg-elevated) / 0.8);
+}
+
+.reason-chip[data-live='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    oklch(var(--reason-color, var(--aurora-1)) / 0.09) 45%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 3.4s linear infinite;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Title bar
+   -------------------------------------------------------------------------- */
+
+.titlebar {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 12px;
+  flex: none;
+  border-bottom: 1px solid oklch(var(--border-subtle) / 0.45);
+  background: oklch(var(--bg-void) / 0.6);
+  backdrop-filter: blur(18px);
+}
+
+.titlebar--mac {
+  padding-left: 78px;
+}
+
+.titlebar__control {
+  display: inline-flex;
+  height: 28px;
+  width: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: oklch(var(--text-tertiary));
+  transition:
+    background var(--dur-instant) linear,
+    color var(--dur-instant) linear;
+}
+
+.titlebar__control:hover {
+  color: oklch(var(--text-primary));
+  background: oklch(var(--bg-elevated) / 0.9);
+}
+
+.titlebar__control--close:hover {
+  color: oklch(0.99 0 0);
+  background: oklch(var(--state-danger) / 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   Small utilities
+   -------------------------------------------------------------------------- */
+
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: hsl(var(--line)) transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: hsl(var(--line));
-  border-radius: 999px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
+  scrollbar-color: oklch(var(--border-subtle)) transparent;
 }
 
 input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button {
   opacity: 0.4;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
 }
 
 html.reduce-motion *,
@@ -111,14 +582,4 @@ html.reduce-motion *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
 }

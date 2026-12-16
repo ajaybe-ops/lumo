@@ -39,6 +39,8 @@ const api: LumomamtoApi = {
     ipcRenderer.invoke(IPC.openSettings, section) as Promise<void>,
   closeSettings: () => ipcRenderer.invoke(IPC.closeSettings) as Promise<void>,
   openMain: () => ipcRenderer.invoke(IPC.openMain) as Promise<void>,
+  minimizeWindow: () => ipcRenderer.invoke(IPC.windowMinimize) as Promise<void>,
+  closeWindow: () => ipcRenderer.invoke(IPC.windowClose) as Promise<void>,
   quit: () => ipcRenderer.invoke(IPC.quit) as Promise<void>,
   getPlatformInfo: () => ipcRenderer.invoke(IPC.platformInfo) as Promise<PlatformInfo>,
   revealLogs: () => ipcRenderer.invoke(IPC.revealLogs) as Promise<void>,

@@ -13,7 +13,7 @@ import { TrayController } from './tray';
 import { registerIpcHandlers } from './ipcHandlers';
 import { applyLaunchAtLogin } from './autostart';
 import { registerHotkeys, unregisterHotkeys } from './hotkeys';
-import { isDev } from './util/resources';
+import { isDev, resourcePath } from './util/resources';
 import { logger } from './logger';
 
 const APP_ID = 'app.lumomamto.keepawake';
@@ -214,6 +214,8 @@ function showNativeToast(toast: Toast): void {
       title: toast.title,
       body: toast.message ?? '',
       silent: toast.kind === 'info',
+      urgency: toast.kind === 'error' || toast.kind === 'warning' ? 'critical' : 'normal',
+      icon: process.platform === 'darwin' ? undefined : resourcePath('icon.png'),
     });
     notification.on('click', () => windows?.showMain());
     notification.show();

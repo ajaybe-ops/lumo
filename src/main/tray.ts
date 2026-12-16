@@ -9,8 +9,9 @@ import { logger } from './logger';
 /**
  * Tray / menu-bar controller.
  *
- * Icon colours: green = manual/presentation lock, amber = smart auto lock,
- * grey = off. The menu mirrors the main window's quick actions.
+ * Icon colours: mint = manual/presentation lock, azure = smart auto lock,
+ * amber = paused by a safety release, grey = off. The menu mirrors the main
+ * window's quick actions.
  */
 export class TrayController {
   private tray: Tray | null = null;
@@ -45,8 +46,13 @@ export class TrayController {
 
   setStatus(status: LumomamtoStatus): void {
     if (!this.tray) return;
-    const iconName =
-      !status.awake ? 'off' : status.mode === 'smart' ? 'auto' : 'active';
+    const iconName = status.decision.forcedRelease
+      ? 'paused'
+      : !status.awake
+        ? 'off'
+        : status.mode === 'smart'
+          ? 'auto'
+          : 'active';
     const tooltip = this.tooltipFor(status);
     if (tooltip !== this.lastTooltip) {
       this.tray.setToolTip(tooltip);
@@ -144,7 +150,7 @@ export class TrayController {
   }
 }
 
-function loadIcon(name: 'active' | 'off' | 'auto'): Electron.NativeImage {
+function loadIcon(name: 'active' | 'off' | 'auto' | 'paused'): Electron.NativeImage {
   const file = resourcePath('tray', `${name}.png`);
   const image = nativeImage.createFromPath(file);
   if (!image.isEmpty()) {

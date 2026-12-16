@@ -7,6 +7,7 @@ import { cn } from '../../lib/cn';
 import { Icon } from '../Icon';
 import { Button, Switch } from '../ui';
 import { Note, SettingsPanel, ToggleRow, type SectionProps } from './Controls';
+import { SchedulePainter } from './SchedulePainter';
 
 export function ScheduleSection({ status, settings, update }: SectionProps): JSX.Element {
   const config = settings.schedule;
@@ -70,6 +71,10 @@ export function ScheduleSection({ status, settings, update }: SectionProps): JSX
               <span className="block text-[11px] text-muted">{detector.detail}</span>
             ) : null}
           </span>
+        </div>
+
+        <div className="border-t border-line/50 pt-3">
+          <SchedulePainter rules={config.rules} onCommit={commitRules} />
         </div>
       </SettingsPanel>
 

@@ -6,10 +6,10 @@
  *   build/icon.png           1024×1024 app icon (electron-builder converts it
  *                            to .icns / .ico at packaging time)
  *   resources/icon.png       512×512 window icon
- *   resources/tray/active.png, auto.png, off.png   44×44 status icons
+ *   resources/tray/{active,auto,paused,off}.png   44×44 status icons
  *
- * The mark is a crescent moon: "screen is resting" that becomes a bright
- * accent when Lumomamto holds the lock.
+ * The plate is the "Deep Aurora" gradient (mint → azure → violet) with an ink
+ * crescent: the screen at rest, held inside something alive.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,12 +19,16 @@ import { deflateSync } from 'node:zlib';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const COLORS = {
-  canvasTop: [12, 17, 24],
-  canvasBottom: [9, 13, 18],
-  accent: [53, 196, 141],
-  active: [53, 196, 141],
-  auto: [245, 176, 74],
-  off: [138, 148, 166],
+  aurora: [
+    [0, 200, 134], // mint
+    [0, 182, 243], // azure
+    [144, 123, 255], // violet
+  ],
+  ink: [9, 13, 22],
+  active: [0, 200, 134],
+  auto: [0, 182, 243],
+  paused: [249, 183, 63],
+  off: [128, 134, 147],
 };
 
 const CRC_TABLE = (() => {
@@ -86,6 +90,19 @@ function roundedRectCoverage(x, y, size, radius) {
   return insideCircle(dx, dy, 0, 0, radius) || (dx === 0 && dy === 0) ? 1 : 0;
 }
 
+/** Mint → azure → violet along the diagonal. */
+function auroraColor(t) {
+  const stops = COLORS.aurora;
+  const p = Math.min(0.999, Math.max(0, t)) * (stops.length - 1);
+  const index = Math.floor(p);
+  const fraction = p - index;
+  const from = stops[index];
+  const to = stops[index + 1];
+  return from.map((value, channel) =>
+    Math.round(value + (to[channel] - value) * fraction),
+  );
+}
+
 /**
  * Draws a pixel with 4×4 supersampling. `shade(px, py)` returns
  * `[r, g, b, a]` in 0..255 for a sample point, blended over the destination.
@@ -130,8 +147,8 @@ function render(size, shade, background = [0, 0, 0, 0]) {
 }
 
 function crescentShade(size, color, background) {
-  const outer = { cx: size * 0.5, cy: size * 0.5, r: size * 0.3 };
-  const cut = { cx: size * 0.575, cy: size * 0.43, r: size * 0.265 };
+  const outer = { cx: size * 0.48, cy: size * 0.52, r: size * 0.3 };
+  const cut = { cx: size * 0.565, cy: size * 0.44, r: size * 0.268 };
   return (x, y) => {
     if (!insideCircle(x, y, outer.cx, outer.cy, outer.r)) return background;
     if (insideCircle(x, y, cut.cx, cut.cy, cut.r)) return background;
@@ -142,38 +159,27 @@ function crescentShade(size, color, background) {
 function makeAppIcon(size) {
   const clear = [0, 0, 0, 0];
   const plateRadius = size * 0.225;
-  const crescent = crescentShade(size, COLORS.accent, clear);
+  const crescent = crescentShade(size, COLORS.ink, clear);
+  const rim = size * 0.014;
+
   const shade = (x, y) => {
     if (roundedRectCoverage(x, y, size, plateRadius) === 0) return clear;
-    const t = y / size;
-    const bg = [
-      Math.round(COLORS.canvasTop[0] * (1 - t) + COLORS.canvasBottom[0] * t),
-      Math.round(COLORS.canvasTop[1] * (1 - t) + COLORS.canvasBottom[1] * t),
-      Math.round(COLORS.canvasTop[2] * (1 - t) + COLORS.canvasBottom[2] * t),
-      255,
-    ];
     const mark = crescent(x, y);
-    // Soft inner rim so the plate reads on light and dark desktops.
-    if (mark[3] === 0) {
-      const edge = Math.min(
-        x - 0,
-        y - 0,
-        size - x,
-        size - y,
-      );
-      if (edge < size * 0.012) {
-        return [255, 255, 255, Math.round(18 * (1 - edge / (size * 0.012)))];
-      }
+    if (mark[3] !== 0) return mark;
+
+    const t = (x * 0.34 + y * 0.66) / size;
+    const base = auroraColor(t);
+    // A soft top-left sheen keeps the plate from looking flat.
+    const sheen = Math.max(0, 1 - (x + y) / (size * 1.15)) * 0.16;
+    const lit = base.map((value) => Math.round(value + (255 - value) * sheen));
+
+    const edge = Math.min(x, y, size - x, size - y);
+    if (edge < rim) {
+      return [255, 255, 255, Math.round(30 * (1 - edge / rim))];
     }
-    return mark[3] === 0 ? bg : mark;
+    return [...lit, 255];
   };
   return encodePng(size, size, render(size, shade));
-}
-
-function makeWindowIcon(size) {
-  const clear = [0, 0, 0, 0];
-  const crescent = crescentShade(size, COLORS.accent, clear);
-  return encodePng(size, size, render(size, crescent));
 }
 
 function makeTrayIcon(size, color) {
@@ -191,10 +197,11 @@ function write(relative, buffer) {
 
 console.log('Generating Lumomamto artwork…');
 write('build/icon.png', makeAppIcon(1024));
-write('resources/icon.png', makeWindowIcon(512));
+write('resources/icon.png', makeAppIcon(512));
 for (const [name, color] of [
   ['active', COLORS.active],
   ['auto', COLORS.auto],
+  ['paused', COLORS.paused],
   ['off', COLORS.off],
 ]) {
   write(`resources/tray/${name}.png`, makeTrayIcon(44, color));

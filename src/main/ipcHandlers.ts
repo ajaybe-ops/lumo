@@ -1,4 +1,4 @@
-import { app, clipboard, ipcMain, shell } from 'electron';
+import { BrowserWindow, app, clipboard, ipcMain, shell } from 'electron';
 import { IPC } from '@shared/ipc';
 import type {
   DeepPartial,
@@ -77,6 +77,12 @@ export function registerIpcHandlers(
   });
   handle(IPC.closeSettings, () => windows.closeSettings());
   handle(IPC.openMain, () => windows.showMain());
+  handle(IPC.windowMinimize, (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.minimize();
+  });
+  handle(IPC.windowClose, (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.close();
+  });
   handle(IPC.quit, () => app.quit());
 
   handle(IPC.platformInfo, () => platformInfo());

@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Lumomamto — "Deep Aurora" design tokens
+   --------------------------------------------------------------------------
+   Dark is the canonical theme. Every colour is OKLCH so lightness is
+   perceptually even across hues; each token is stored as raw components
+   (`L C H`) so Tailwind can compose `oklch(var(--token) / <alpha>)`.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* ---- Surfaces -------------------------------------------------------- */
+  --bg-void: 0.135 0.018 265; /* window background, deepest layer */
+  --bg-surface: 0.175 0.024 265; /* cards and panels */
+  --bg-elevated: 0.215 0.03 265; /* popovers, hovered cards */
+  --bg-inset: 0.155 0.02 265; /* wells, inputs, tracks */
+
+  /* ---- Borders --------------------------------------------------------- */
+  --border-subtle: 0.32 0.03 265;
+  --border-strong: 0.44 0.035 265;
+
+  /* ---- Text ------------------------------------------------------------ */
+  --text-primary: 0.97 0.008 265;
+  --text-secondary: 0.78 0.018 265;
+  --text-tertiary: 0.655 0.02 265;
+  --text-on-accent: 0.16 0.02 265;
+
+  /* ---- Signature accent: Aurora --------------------------------------- */
+  --aurora-1: 0.72 0.19 165; /* mint-teal */
+  --aurora-2: 0.7 0.2 220; /* electric azure */
+  --aurora-3: 0.68 0.22 285; /* violet */
+
+  /* ---- Semantic states ------------------------------------------------- */
+  --state-awake: 0.72 0.19 165;
+  --state-idle: 0.62 0.02 265;
+  --state-warning: 0.82 0.15 78;
+  --state-danger: 0.7 0.19 25;
+  --state-info: 0.75 0.14 235;
+
+  /* ---- Detector accents ------------------------------------------------ */
+  --detector-meeting: 0.72 0.19 165;
+  --detector-download: 0.7 0.2 220;
+  --detector-compile: 0.7 0.2 285;
+  --detector-presentation: 0.8 0.17 62;
+  --detector-battery: 0.82 0.15 78;
+  --detector-pow: 0.75 0.14 235;
+  --detector-schedule: 0.72 0.19 320;
+  --detector-team: 0.74 0.14 190;
+
+  /* ---- Supporting tones ------------------------------------------------ */
+  --accent-soft: 0.28 0.05 190;
+  --shadow-color: 0.06 0.02 265;
+  --scrim: 0.06 0.01 265;
+
+  /* ---- Gradients ------------------------------------------------------- */
+  --aurora-gradient: linear-gradient(
+    135deg,
+    oklch(var(--aurora-1)) 0%,
+    oklch(var(--aurora-2)) 50%,
+    oklch(var(--aurora-3)) 100%
+  );
+  --aurora-gradient-soft: linear-gradient(
+    135deg,
+    oklch(var(--aurora-1) / 0.22),
+    oklch(var(--aurora-2) / 0.16) 50%,
+    oklch(var(--aurora-3) / 0.2)
+  );
+
+  /* ---- Elevation ------------------------------------------------------- */
+  --shadow-sm: 0 1px 2px oklch(var(--shadow-color) / 0.35),
+    0 0 0 1px oklch(1 0 0 / 0.04) inset;
+  --shadow-md: 0 8px 24px oklch(var(--shadow-color) / 0.42),
+    0 0 0 1px oklch(1 0 0 / 0.05) inset;
+  --shadow-lg: 0 24px 64px oklch(var(--shadow-color) / 0.5),
+    0 0 0 1px oklch(1 0 0 / 0.06) inset;
+  --shadow-glow-aurora: 0 0 32px oklch(var(--aurora-1) / 0.35),
+    0 0 64px oklch(var(--aurora-2) / 0.2);
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-instant: 120ms;
+  --dur-fast: 200ms;
+  --dur-base: 320ms;
+  --dur-slow: 600ms;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-void: 0.985 0.004 265;
+  --bg-surface: 1 0 0;
+  --bg-elevated: 0.965 0.006 265;
+  --bg-inset: 0.955 0.008 265;
+
+  --border-subtle: 0.86 0.012 265;
+  --border-strong: 0.72 0.016 265;
+
+  --text-primary: 0.2 0.02 265;
+  --text-secondary: 0.43 0.02 265;
+  --text-tertiary: 0.52 0.02 265;
+  --text-on-accent: 0.12 0.02 265;
+
+  --aurora-1: 0.58 0.15 170;
+  --aurora-2: 0.56 0.16 225;
+  --aurora-3: 0.595 0.19 288;
+
+  --state-awake: 0.465 0.145 170;
+  --state-idle: 0.5 0.02 265;
+  --state-warning: 0.52 0.13 70;
+  --state-danger: 0.5 0.18 25;
+  --state-info: 0.48 0.14 240;
+
+  --detector-meeting: 0.55 0.14 170;
+  --detector-download: 0.52 0.15 225;
+  --detector-compile: 0.52 0.17 288;
+  --detector-presentation: 0.58 0.13 62;
+  --detector-battery: 0.58 0.13 70;
+  --detector-pow: 0.5 0.14 240;
+  --detector-schedule: 0.54 0.16 322;
+  --detector-team: 0.52 0.11 190;
+
+  --accent-soft: 0.965 0.018 175;
+  --shadow-color: 0.35 0.03 265;
+  --scrim: 0.15 0.01 265;
+
+  --shadow-sm: 0 1px 2px oklch(var(--shadow-color) / 0.08),
+    0 0 0 1px oklch(var(--shadow-color) / 0.04) inset;
+  --shadow-md: 0 8px 24px oklch(var(--shadow-color) / 0.1),
+    0 0 0 1px oklch(var(--shadow-color) / 0.05) inset;
+  --shadow-lg: 0 24px 64px oklch(var(--shadow-color) / 0.16),
+    0 0 0 1px oklch(var(--shadow-color) / 0.06) inset;
+  --shadow-glow-aurora: 0 0 32px oklch(var(--aurora-1) / 0.25),
+    0 0 64px oklch(var(--aurora-2) / 0.16);
+}
+
+/* High-contrast mode keeps the aurora but removes every soft edge. */
+.hc {
+  --border-subtle: 0.5 0.02 265;
+  --border-strong: 0.68 0.03 265;
+  --text-secondary: 0.9 0.01 265;
+  --text-tertiary: 0.8 0.01 265;
+  --accent-soft: 0.32 0.06 190;
+}
+
+[data-theme='light'].hc {
+  --border-subtle: 0.62 0.02 265;
+  --border-strong: 0.45 0.03 265;
+  --text-secondary: 0.28 0.02 265;
+  --text-tertiary: 0.36 0.02 265;
+  --accent-soft: 0.9 0.06 175;
+}
+
+/* ---- Base ---------------------------------------------------------------- */
+
+html {
+  background: oklch(var(--bg-void));
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  background: oklch(var(--bg-void));
+  color: oklch(var(--text-primary));
+  font-feature-settings:
+    'cv02' 1,
+    'cv03' 1,
+    'cv04' 1,
+    'cv11' 1;
+  overflow: hidden;
+}
+
+::selection {
+  background: oklch(var(--aurora-1) / 0.3);
+  color: oklch(var(--text-primary));
+}
+
+:focus-visible {
+  outline: 2px solid oklch(var(--aurora-1) / 0.9);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Thin, quiet scrollbars that only reveal the aurora on hover. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(var(--border-subtle)) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: oklch(var(--border-subtle));
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: oklch(var(--aurora-1) / 0.6);
+}
+
+/* ---- Motion primitives --------------------------------------------------- */
+
+@keyframes aurora-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aurora-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.045);
+  }
+}
+
+@keyframes aurora-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.7);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 6px), -46px, 0) scale(1.1);
+  }
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 oklch(var(--state-awake) / 0.5);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 0 5px oklch(var(--state-awake) / 0);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shake-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-2px);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -160% 0;
+  }
+  to {
+    background-position: 260% 0;
+  }
+}
+
+@keyframes ring-sweep {
+  from {
+    stroke-dashoffset: var(--ring-length, 640);
+  }
+  to {
+    stroke-dashoffset: var(--ring-offset, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
